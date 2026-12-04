@@ -1,4 +1,5 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
 
 <nav class="navbar navbar-expand-md navbar-dark bg-dark" style="margin-bottom: 0; padding-bottom: 5px">
     <a class="navbar-brand" href="menu">Home</a>
@@ -6,7 +7,7 @@
     <a class="navbar-brand" href="travelLog">Travel Log</a>
     <%--<a class="navbar-brand" href="groundChecklist">Ground Checklist</a>--%>
     <a class="navbar-brand" href="map">Map</a>
-    <sec:authorize access="hasRole('ADMIN')">
+    <sec:authorize access="hasAnyAuthority('ADMIN', 'ROLE_ADMIN')">
         <style>
             .admin-dropdown:hover .dropdown-menu {
                 display: block;

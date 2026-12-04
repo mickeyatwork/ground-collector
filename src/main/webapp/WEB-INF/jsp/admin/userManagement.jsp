@@ -38,7 +38,8 @@
                         </span>
                     </td>
                     <td>
-                        <form action="/admin/users/toggle" method="post" style="display:inline;">
+                        <form action="${pageContext.request.contextPath}/admin/users/toggle" method="post" style="display:inline;">
+                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
                             <input type="hidden" name="username" value="${user.username}" />
                             <input type="hidden" name="enabled" value="${user.enabled == 1 ? 0 : 1}" />
                             <button type="submit" class="btn btn-sm ${user.enabled == 1 ? 'btn-danger' : 'btn-success'}">

@@ -39,4 +39,8 @@ public interface AccountRepository {
     List<Account> findAll();
 
     void toggleEnabled(String username, int enabled);
+
+    boolean existsByUsername(String username);
+
+    boolean existsByEmail(String email);
 }

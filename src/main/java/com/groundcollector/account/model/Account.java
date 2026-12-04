@@ -1,30 +1,32 @@
 package com.groundcollector.account.model;
 
+import javax.validation.constraints.Email;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
 public class Account {
 
     @NotNull
-    @NotEmpty
+    @NotEmpty(message = "Username is required.")
     private String username;
 
     @NotNull
-    @NotEmpty
+    @NotEmpty(message = "First name is required.")
     private String firstName;
 
     @NotNull
-    @NotEmpty
+    @NotEmpty(message = "Last name is required.")
     private String lastName;
 
     @NotNull
-    @NotEmpty
+    @NotEmpty(message = "Password is required.")
     private String password;
     private String matchingPassword;
     private int enabled;
 
     @NotNull
-    @NotEmpty
+    @NotEmpty(message = "Email is required.")
+    @Email(message = "Please enter a valid email address.")
     private String email;
 
     @NotNull

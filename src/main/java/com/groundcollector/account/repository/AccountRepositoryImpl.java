@@ -25,7 +25,7 @@ public class AccountRepositoryImpl implements AccountRepository {
     public Account create(Account account) {
         JdbcTemplate template = new JdbcTemplate(dataSource);
         template.update("INSERT INTO users (username, password, email, first_name, last_name, team_id, enabled) VALUES " +
-                // TODO currently everyone is set to 0 so we can verify the account. We'll then need to manually change the flag to 1 to verify
+                // New accounts start disabled (0) until approved by an admin in /admin/users
                         "(?,?,?,?,?,?,0)",
                 account.getUsername(),
                 account.getPassword(),
@@ -149,5 +149,25 @@ public class AccountRepositoryImpl implements AccountRepository {
     public void toggleEnabled(String username, int enabled) {
         JdbcTemplate template = new JdbcTemplate(dataSource);
         template.update("UPDATE users SET enabled = ? WHERE username = ?", enabled, username);
+    }
+
+    @Override
+    public boolean existsByUsername(String username) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        Integer count = template.queryForObject(
+                "SELECT COUNT(*) FROM users WHERE LOWER(username) = LOWER(?)",
+                Integer.class,
+                username);
+        return count != null && count > 0;
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        Integer count = template.queryForObject(
+                "SELECT COUNT(*) FROM users WHERE LOWER(email) = LOWER(?)",
+                Integer.class,
+                email);
+        return count != null && count > 0;
     }
 }

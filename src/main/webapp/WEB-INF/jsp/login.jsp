@@ -39,15 +39,30 @@
         <h1>Login</h1>
     </div>
 
+    <c:if test="${not empty param.registered}" >
+        <div class="alert alert-success" role="alert">
+            Account created! Your account is pending admin approval before you can log in.
+        </div>
+    </c:if>
+
     <c:if test="${not empty param.logout}" >
         <div class="alert alert-success" role="alert">
             Logout was successful!
         </div>
     </c:if>
 
-    <div class="error">
-        <c:if test="${not empty param.error}" >Invalid username and password.</c:if>
-    </div>
+    <c:if test="${not empty param.error}" >
+        <div class="alert alert-danger" role="alert">
+            <c:choose>
+                <c:when test="${sessionScope.SPRING_SECURITY_LAST_EXCEPTION['class'].simpleName == 'DisabledException'}">
+                    Your account is currently disabled or awaiting admin approval.
+                </c:when>
+                <c:otherwise>
+                    Invalid username or password.
+                </c:otherwise>
+            </c:choose>
+        </div>
+    </c:if>
 
 
     <form:form action="perform_login" method="post">
@@ -57,6 +72,10 @@
         <div><label> Remember Me: <input type="checkbox" name="remember-me" /> </label></div>
         <input type="submit" class="btn btn-lg btn-primary" role="button" value="Login"/>
     </form:form>
+
+    <div class="mt-3">
+        Don't have an account? <a href="account">Sign up here</a>
+    </div>
 
     <div class="control-group">
     </div>

@@ -37,6 +37,34 @@
         .gm-style-iw button:focus {
             outline: 0;
         }
+
+        .former-grounds-control {
+            padding: 0 10px 0 0;
+        }
+
+        .former-grounds-btn {
+            background-color: #fff;
+            border: 2px solid #fff;
+            color: rgb(25, 25, 25);
+            font-size: 14px;
+            line-height: 32px;
+            margin: 0;
+            padding: 0 8px;
+        }
+
+        .former-grounds-btn.active {
+            background-color: #343a40;
+            border-color: #343a40;
+            color: #fff;
+        }
+
+        @media (max-width: 768px) {
+            .former-grounds-btn {
+                font-size: 12px;
+                line-height: 26px;
+                padding: 0 6px;
+            }
+        }
     </style>
 
     <script>

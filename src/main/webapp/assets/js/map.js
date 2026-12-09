@@ -131,24 +131,28 @@ function initMap() {
     map.controls[google.maps.ControlPosition.TOP_RIGHT].push(allControlDiv);
 
     const formerControlDiv = document.createElement("div");
+    formerControlDiv.className = "former-grounds-control";
     const formerButton = createControl("Former Grounds: Off", "Toggle old / demolished grounds on the map", () => {
         showFormerGrounds = !showFormerGrounds;
         if (showFormerGrounds) {
             formerButton.textContent = "Former Grounds: On";
-            formerButton.style.backgroundColor = "#343a40";
-            formerButton.style.color = "#fff";
-            formerButton.style.borderColor = "#343a40";
+            formerButton.classList.add("active");
         } else {
             formerButton.textContent = "Former Grounds: Off";
-            formerButton.style.backgroundColor = "#fff";
-            formerButton.style.color = "rgb(25,25,25)";
-            formerButton.style.borderColor = "#fff";
+            formerButton.classList.remove("active");
         }
         updateMap();
     });
+    formerButton.className = "former-grounds-btn";
+    formerButton.style.backgroundColor = "";
+    formerButton.style.border = "";
+    formerButton.style.color = "";
+    formerButton.style.fontSize = "";
+    formerButton.style.lineHeight = "";
+    formerButton.style.margin = "";
+    formerButton.style.padding = "";
     formerControlDiv.appendChild(formerButton);
-    formerControlDiv.style.padding = "10 5 10 5";
-    map.controls[google.maps.ControlPosition.TOP_RIGHT].push(formerControlDiv);
+    map.controls[google.maps.ControlPosition.RIGHT_TOP].push(formerControlDiv);
 
     addMarker();
     createAllVisitedMarkers();

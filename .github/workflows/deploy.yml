@@ -37,11 +37,14 @@ jobs:
         script: |
           sudo systemctl stop tomcat
           BACKUP_DIR=~/previous-releases/$(date +%F-%H-%M)
-          mkdir -p $BACKUP_DIR
-          # Backup old releases (ignoring errors if they don't exist yet)
-          sudo mv /opt/tomcat/webapps/ROOT.war $BACKUP_DIR/ || true
-          sudo cp -r /opt/tomcat/webapps/ROOT/ $BACKUP_DIR/ || true
+          mkdir -p "$BACKUP_DIR"
+          # Backup only the WAR file (Tomcat re-extracts ROOT/ from it)
+          sudo mv /opt/tomcat/webapps/ROOT.war "$BACKUP_DIR/" || true
           sudo rm -rf /opt/tomcat/webapps/ROOT/ || true
+          # Keep only the 3 most recent backups
+          ls -1dt ~/previous-releases/*/ 2>/dev/null | tail -n +4 | xargs -r sudo rm -rf
+          # Prepare a clean staging directory on the main disk instead of /tmp
+          rm -rf ~/deploy-tmp && mkdir -p ~/deploy-tmp
 
     - name: Copy WAR file to Server
       uses: appleboy/scp-action@v0.1.7
@@ -50,7 +53,7 @@ jobs:
         username: ${{ secrets.VM_USERNAME }}
         key: ${{ secrets.VM_SSH_KEY }}
         source: "target/GroundCollector-0.0.1-SNAPSHOT.war"
-        target: "/tmp"
+        target: "deploy-tmp"
         strip_components: 1
 
     - name: Deploy WAR and Start Tomcat
@@ -61,6 +64,7 @@ jobs:
         key: ${{ secrets.VM_SSH_KEY }}
         script: |
           # Move the copied WAR file into tomcat
-          sudo mv /tmp/GroundCollector-0.0.1-SNAPSHOT.war /opt/tomcat/webapps/ROOT.war
+          sudo mv ~/deploy-tmp/GroundCollector-0.0.1-SNAPSHOT.war /opt/tomcat/webapps/ROOT.war
+          rm -rf ~/deploy-tmp
           sudo chown -R tomcat:tomcat /opt/tomcat/
           sudo systemctl start tomcat

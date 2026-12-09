@@ -118,6 +118,21 @@ body {
     font-weight: 600;
 }
 
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 10px;
+}
+
+.table-responsive .table {
+    margin-bottom: 0;
+}
+
+.table-responsive .table th {
+    white-space: nowrap;
+}
+
 .table td {
     border-color: rgba(156, 39, 176, 0.1);
 }

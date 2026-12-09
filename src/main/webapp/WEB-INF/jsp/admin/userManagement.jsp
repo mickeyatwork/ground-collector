@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>User Management</title>
     <base href="${pageContext.request.contextPath}/">
     <link href="assets/css/bootstrap.min.css" rel="stylesheet" integrity="9IVa20McObhMr6JXg6G9MW6nh7IgLsddsd7zslDrJuIhyu15CCWzSx/uB57RaFQ8" crossorigin="anonymous">
@@ -14,7 +15,8 @@
 <div class="container mt-4">
     <h1>User Management</h1>
     
-    <table class="table table-striped table-hover mt-4">
+    <div class="table-responsive mt-4">
+    <table class="table table-striped table-hover mb-0">
         <thead>
             <tr>
                 <th>Username</th>
@@ -51,6 +53,7 @@
             </c:forEach>
         </tbody>
     </table>
+    </div>
 </div>
 </body>
 </html>

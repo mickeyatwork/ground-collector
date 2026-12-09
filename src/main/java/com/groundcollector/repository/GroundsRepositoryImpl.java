@@ -1,6 +1,7 @@
 package com.groundcollector.repository;
 
 import com.groundcollector.model.Grounds;
+import com.groundcollector.model.TeamGroundHistory;
 import com.groundcollector.model.Teams;
 import com.groundcollector.model.Users;
 import com.groundcollector.service.UserService;
@@ -83,15 +84,31 @@ public class GroundsRepositoryImpl implements GroundsRepository {
     public List<Grounds> populateDropdown(List<Grounds> dropdown) {
         JdbcTemplate template = new JdbcTemplate(dataSource);
 
-        template.query("SELECT g.id,g.name,t.league_id,t.name AS teamName FROM grounds g LEFT JOIN teams t ON t.ground_id = g.id ORDER BY " +
-                "teamName, g.name ASC ", new RowMapper<List<Grounds>>() {
+        String sql = "SELECT g.id, g.name, COALESCE(g.active, true) AS active, " +
+                "COALESCE(t.league_id, prev.league_id, 0) AS league_id, " +
+                "COALESCE(t.name, prev.team_name) AS teamName " +
+                "FROM grounds g " +
+                "LEFT JOIN teams t ON t.ground_id = g.id " +
+                "LEFT JOIN LATERAL (" +
+                "    SELECT pt.name AS team_name, pt.league_id " +
+                "    FROM team_ground_history tgh " +
+                "    JOIN teams pt ON pt.id = tgh.team_id " +
+                "    WHERE tgh.ground_id = g.id " +
+                "    ORDER BY tgh.end_year DESC NULLS LAST, tgh.id DESC " +
+                "    LIMIT 1" +
+                ") prev ON true " +
+                "ORDER BY teamName, g.name ASC";
+
+        template.query(sql, new RowMapper<List<Grounds>>() {
 
                     public List<Grounds> mapRow(ResultSet result, int rowNum) throws SQLException {
-
-                        dropdown.add(new Grounds(result.getInt("id"), result.getString("name"), result.getString("teamName")));
-
+                        boolean active = result.getBoolean("active");
+                        String teamName = result.getString("teamName");
+                        if (!active) {
+                            teamName = (teamName != null && !teamName.isEmpty()) ? teamName + " - Former" : "Former";
+                        }
+                        dropdown.add(new Grounds(result.getInt("id"), result.getString("name"), teamName));
                         return dropdown;
-
                     }
 
                 }
@@ -103,17 +120,49 @@ public class GroundsRepositoryImpl implements GroundsRepository {
     public ArrayList<Grounds> geoLocationData(ArrayList<Grounds> geoLoc) {
         JdbcTemplate template = new JdbcTemplate(dataSource);
 
-        template.query("SELECT g.id,g.name,g.lat,g.lng,g.capacity,g.city,t.name AS homeTeam, t.logo, t.league_id FROM grounds g LEFT JOIN teams t ON t.ground_id = g.id WHERE lat != '' AND lng != '';", new RowMapper<List<Grounds>>() {
+        String sql = "SELECT g.id, g.name, g.lat, g.lng, g.capacity, g.city, " +
+                "COALESCE(g.active, true) AS active, " +
+                "COALESCE(t.name, prev.team_name) AS homeTeam, " +
+                "COALESCE(t.logo, prev.team_logo) AS logo, " +
+                "COALESCE(t.league_id, prev.league_id, 0) AS league_id, " +
+                "prev.start_year, prev.end_year, prev.reason AS history_reason " +
+                "FROM grounds g " +
+                "LEFT JOIN teams t ON t.ground_id = g.id " +
+                "LEFT JOIN LATERAL (" +
+                "    SELECT tgh.start_year, tgh.end_year, tgh.reason, " +
+                "           pt.name AS team_name, pt.logo AS team_logo, pt.league_id " +
+                "    FROM team_ground_history tgh " +
+                "    JOIN teams pt ON pt.id = tgh.team_id " +
+                "    WHERE tgh.ground_id = g.id " +
+                "    ORDER BY tgh.end_year DESC NULLS LAST, tgh.id DESC " +
+                "    LIMIT 1" +
+                ") prev ON true " +
+                "WHERE g.lat IS NOT NULL AND g.lat != '' AND g.lng IS NOT NULL AND g.lng != ''";
+
+        template.query(sql, new RowMapper<List<Grounds>>() {
 
                     public List<Grounds> mapRow(ResultSet result, int rowNum) throws SQLException {
+                        boolean active = result.getBoolean("active");
+                        Integer startYear = (Integer) result.getObject("start_year");
+                        Integer endYear = (Integer) result.getObject("end_year");
+                        String formerYears = !active ? TeamGroundHistory.formatYears(startYear, endYear) : "";
+                        String historyReason = !active ? TeamGroundHistory.formatReasonLabel(result.getString("history_reason")) : "";
 
-                        // Below was used in testing, might be useful if we need a condensed version of stadium names
-                        //String shortenedGroundName = (result.getString("name").replaceAll("Stadium", "").replaceAll("[-]+","").replaceAll("\\s+", ""));
-
-                        geoLoc.add(new Grounds(result.getInt("id"), result.getString("name") , result.getString("lat"),result.getString("lng"),result.getString("capacity"),result.getString("city"),result.getString("homeTeam"),result.getString("logo"), result.getInt("league_id")));
-                        //System.out.println("Team: " + result.getString("name") + " has image URL: " + result.getString("logo"));
+                        geoLoc.add(new Grounds(
+                                result.getInt("id"),
+                                result.getString("name"),
+                                result.getString("lat"),
+                                result.getString("lng"),
+                                result.getString("capacity"),
+                                result.getString("city"),
+                                result.getString("homeTeam"),
+                                result.getString("logo"),
+                                result.getInt("league_id"),
+                                active,
+                                formerYears,
+                                historyReason
+                        ));
                         return geoLoc;
-
                     }
 
                 }
@@ -127,19 +176,53 @@ public class GroundsRepositoryImpl implements GroundsRepository {
         int currentUserId = userService.findUserId(users).getId();
         JdbcTemplate template = new JdbcTemplate(dataSource);
 
-        String sql = String.format("SELECT g.id,g.name,g.lat,g.lng,g.capacity,g.city,t.name AS homeTeam, t.logo, t.league_id FROM grounds g LEFT JOIN teams t ON t.ground_id = g.id WHERE g.lat != '' AND g.lng != '' AND g.id IN (SELECT DISTINCT ground_id FROM entries WHERE user_id = %s)", currentUserId);
+        String sql = "SELECT g.id, g.name, g.lat, g.lng, g.capacity, g.city, " +
+                "COALESCE(g.active, true) AS active, " +
+                "COALESCE(t.name, prev.team_name) AS homeTeam, " +
+                "COALESCE(t.logo, prev.team_logo) AS logo, " +
+                "COALESCE(t.league_id, prev.league_id, 0) AS league_id, " +
+                "prev.start_year, prev.end_year, prev.reason AS history_reason " +
+                "FROM grounds g " +
+                "LEFT JOIN teams t ON t.ground_id = g.id " +
+                "LEFT JOIN LATERAL (" +
+                "    SELECT tgh.start_year, tgh.end_year, tgh.reason, " +
+                "           pt.name AS team_name, pt.logo AS team_logo, pt.league_id " +
+                "    FROM team_ground_history tgh " +
+                "    JOIN teams pt ON pt.id = tgh.team_id " +
+                "    WHERE tgh.ground_id = g.id " +
+                "    ORDER BY tgh.end_year DESC NULLS LAST, tgh.id DESC " +
+                "    LIMIT 1" +
+                ") prev ON true " +
+                "WHERE g.lat IS NOT NULL AND g.lat != '' AND g.lng IS NOT NULL AND g.lng != '' " +
+                "AND g.id IN (SELECT DISTINCT ground_id FROM entries WHERE user_id = ?)";
 
-       template.query(sql, new RowMapper<List<Grounds>>() {
+        template.query(sql, new RowMapper<List<Grounds>>() {
 
                     public List<Grounds> mapRow(ResultSet result, int rowNum) throws SQLException {
+                        boolean active = result.getBoolean("active");
+                        Integer startYear = (Integer) result.getObject("start_year");
+                        Integer endYear = (Integer) result.getObject("end_year");
+                        String formerYears = !active ? TeamGroundHistory.formatYears(startYear, endYear) : "";
+                        String historyReason = !active ? TeamGroundHistory.formatReasonLabel(result.getString("history_reason")) : "";
 
-                        geoLocVisited.add(new Grounds(result.getInt("id"), result.getString("name") , result.getString("lat"),result.getString("lng"),result.getString("capacity"),result.getString("city"),result.getString("homeTeam"), result.getString("logo"), result.getInt("league_id")));
-
+                        geoLocVisited.add(new Grounds(
+                                result.getInt("id"),
+                                result.getString("name"),
+                                result.getString("lat"),
+                                result.getString("lng"),
+                                result.getString("capacity"),
+                                result.getString("city"),
+                                result.getString("homeTeam"),
+                                result.getString("logo"),
+                                result.getInt("league_id"),
+                                active,
+                                formerYears,
+                                historyReason
+                        ));
                         return geoLocVisited;
-
                     }
 
-                }
+                }, currentUserId
         );
         return geoLocVisited;
     }
@@ -295,7 +378,7 @@ public class GroundsRepositoryImpl implements GroundsRepository {
     public List<Grounds> populateChecklist(List<Grounds> checklist, List<Grounds> visitedChecklist) {
         JdbcTemplate template = new JdbcTemplate(dataSource);
 
-        template.query("SELECT g.id,g.name,t.league_id,t.name AS teamName FROM grounds g LEFT JOIN teams t ON t.ground_id = g.id ORDER BY " +
+        template.query("SELECT g.id,g.name,t.league_id,t.name AS teamName FROM grounds g LEFT JOIN teams t ON t.ground_id = g.id WHERE COALESCE(g.active, true) = true ORDER BY " +
                         "teamName, g.name ASC ", new RowMapper<List<Grounds>>() {
 
                     public List<Grounds> mapRow(ResultSet result, int rowNum) throws SQLException {
@@ -322,28 +405,38 @@ public class GroundsRepositoryImpl implements GroundsRepository {
 
         int currentUserId = userService.findUserId(users).getId();
 
-        String sql = "SELECT DISTINCT g.name, g.id, t.name AS teamName " +
+        String sql = "SELECT DISTINCT g.name, g.id, COALESCE(g.active, true) AS active, " +
+                "COALESCE(t.name, prev.team_name) AS teamName " +
                 "FROM entries e " +
-                "LEFT JOIN grounds g " +
-                "ON g.id = e.ground_id " +
-                "LEFT JOIN teams t " +
-                "ON g.id = t.ground_id " +
+                "LEFT JOIN grounds g ON g.id = e.ground_id " +
+                "LEFT JOIN teams t ON g.id = t.ground_id " +
+                "LEFT JOIN LATERAL (" +
+                "    SELECT pt.name AS team_name " +
+                "    FROM team_ground_history tgh " +
+                "    JOIN teams pt ON pt.id = tgh.team_id " +
+                "    WHERE tgh.ground_id = g.id " +
+                "    ORDER BY tgh.end_year DESC NULLS LAST, tgh.id DESC " +
+                "    LIMIT 1" +
+                ") prev ON true " +
                 "WHERE e.user_id = ? " +
-                "GROUP BY g.name, g.id, teamName " +
-                "ORDER BY g.name ASC ;";
+                "ORDER BY g.name ASC";
 
 
-        for (Map<String, Object> groundList : template.queryForList(sql,currentUserId)) {
+        for (Map<String, Object> groundList : template.queryForList(sql, currentUserId)) {
 
             Grounds visitedGround = new Grounds();
             visitedGround.setId((Integer) groundList.get("id"));
             visitedGround.setName((String) groundList.get("name"));
-            visitedGround.setHomeTeam((String) groundList.get("teamName"));
+            Boolean active = (Boolean) groundList.get("active");
+            String teamName = (String) groundList.get("teamName");
+            if (Boolean.FALSE.equals(active)) {
+                teamName = (teamName != null && !teamName.isEmpty()) ? teamName + " - Former" : "Former";
+            }
+            visitedGround.setHomeTeam(teamName);
             visitedChecklist.add(visitedGround);
 
         }
 
         return visitedChecklist;
     }
-    // TODO Logic for old / demolished grounds to be shown in the map
 }

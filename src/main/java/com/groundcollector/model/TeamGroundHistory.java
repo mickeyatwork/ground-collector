@@ -1,38 +1,39 @@
 package com.groundcollector.model;
 
 import javax.persistence.*;
-import java.util.Date;
 
 @Entity
 @Table(name = "team_ground_history")
 public class TeamGroundHistory {
 
     @Id
-    @GeneratedValue(strategy=GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "team_id")
+    @Column(name = "team_id", nullable = false)
     private Integer teamId;
 
-    @Column(name = "ground_id")
+    @Column(name = "ground_id", nullable = false)
     private Integer groundId;
 
-    @Column(name = "start_date")
-    private Date startDate;
+    @Column(name = "start_year")
+    private Integer startYear;
 
-    @Column(name = "end_date")
-    private Date endDate;
+    @Column(name = "end_year")
+    private Integer endYear;
 
     @Column(name = "reason")
-    private String reason; // Can be 'NAME_CHANGE', 'RELOCATION', etc.
+    private String reason; // e.g. 'DEMOLISHED', 'RELOCATION', 'GROUND_SHARE', 'TEMPORARY', 'NAME_CHANGE'
 
     public TeamGroundHistory() {
     }
 
-    public TeamGroundHistory(Integer teamId, Integer groundId, Date startDate) {
+    public TeamGroundHistory(Integer teamId, Integer groundId, Integer startYear, Integer endYear, String reason) {
         this.teamId = teamId;
         this.groundId = groundId;
-        this.startDate = startDate;
+        this.startYear = startYear;
+        this.endYear = endYear;
+        this.reason = reason;
     }
 
     public Integer getId() {
@@ -59,20 +60,20 @@ public class TeamGroundHistory {
         this.groundId = groundId;
     }
 
-    public Date getStartDate() {
-        return startDate;
+    public Integer getStartYear() {
+        return startYear;
     }
 
-    public void setStartDate(Date startDate) {
-        this.startDate = startDate;
+    public void setStartYear(Integer startYear) {
+        this.startYear = startYear;
     }
 
-    public Date getEndDate() {
-        return endDate;
+    public Integer getEndYear() {
+        return endYear;
     }
 
-    public void setEndDate(Date endDate) {
-        this.endDate = endDate;
+    public void setEndYear(Integer endYear) {
+        this.endYear = endYear;
     }
 
     public String getReason() {
@@ -81,5 +82,41 @@ public class TeamGroundHistory {
 
     public void setReason(String reason) {
         this.reason = reason;
+    }
+
+    @Transient
+    public String getFormattedYears() {
+        return formatYears(this.startYear, this.endYear);
+    }
+
+    public static String formatYears(Integer startYear, Integer endYear) {
+        if (startYear != null && endYear != null) {
+            return startYear + "\u2013" + endYear;
+        } else if (startYear != null) {
+            return "From " + startYear;
+        } else if (endYear != null) {
+            return "Until " + endYear;
+        }
+        return "";
+    }
+
+    public static String formatReasonLabel(String reason) {
+        if (reason == null || reason.trim().isEmpty()) {
+            return "";
+        }
+        switch (reason.trim().toUpperCase()) {
+            case "DEMOLISHED":
+                return "Demolished";
+            case "RELOCATION":
+                return "Relocation";
+            case "GROUND_SHARE":
+                return "Ground Share";
+            case "TEMPORARY":
+                return "Temporary";
+            case "NAME_CHANGE":
+                return "Name Change";
+            default:
+                return reason.trim();
+        }
     }
 }

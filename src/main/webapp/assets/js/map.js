@@ -1,5 +1,6 @@
 let isCleared = false;
 let activeButtonState = 'all';
+let showFormerGrounds = false;
 let allVisitedMarkers = [];
 
 function initMap() {
@@ -129,6 +130,26 @@ function initMap() {
     allControlDiv.style.padding = "10 5 10 10";
     map.controls[google.maps.ControlPosition.TOP_RIGHT].push(allControlDiv);
 
+    const formerControlDiv = document.createElement("div");
+    const formerButton = createControl("Former Grounds: Off", "Toggle old / demolished grounds on the map", () => {
+        showFormerGrounds = !showFormerGrounds;
+        if (showFormerGrounds) {
+            formerButton.textContent = "Former Grounds: On";
+            formerButton.style.backgroundColor = "#343a40";
+            formerButton.style.color = "#fff";
+            formerButton.style.borderColor = "#343a40";
+        } else {
+            formerButton.textContent = "Former Grounds: Off";
+            formerButton.style.backgroundColor = "#fff";
+            formerButton.style.color = "rgb(25,25,25)";
+            formerButton.style.borderColor = "#fff";
+        }
+        updateMap();
+    });
+    formerControlDiv.appendChild(formerButton);
+    formerControlDiv.style.padding = "10 5 10 5";
+    map.controls[google.maps.ControlPosition.TOP_RIGHT].push(formerControlDiv);
+
     addMarker();
     createAllVisitedMarkers();
     createLeagueFilterControl();
@@ -256,8 +277,51 @@ function createCheckbox(text, value, checked) {
     return { div, input };
 }
 
+function buildInfoWindowContent(name, city, capacity, homeTeam, leagueId, isActive, formerYears, historyReason) {
+    const leagueName = competitions.get(parseInt(leagueId)) || 'N/A';
+    const teamDisplay = (homeTeam && homeTeam !== 'null' && homeTeam.trim() !== '') ? homeTeam : 'Unknown';
+
+    let heading = name;
+    let homeRow = "<br><b>Home to:</b> " + teamDisplay;
+    let statusRow = "";
+
+    if (!isActive) {
+        heading += ' <span style="font-size:12px;background:#6c757d;color:#fff;padding:2px 6px;border-radius:3px;vertical-align:middle;">Former</span>';
+        const yearsSuffix = (formerYears && formerYears.trim() !== '') ? ' (' + formerYears + ')' : '';
+        homeRow = "<br><b>Formerly home to:</b> " + teamDisplay + yearsSuffix;
+        if (historyReason && historyReason.trim() !== '') {
+            statusRow = "<br><b>Status:</b> " + historyReason;
+        }
+    }
+
+    return '<div id="content">' +
+        '<div id="siteNotice"></div>' +
+        '<h2 id="firstHeading" class="firstHeading">' + heading + '</h2>' +
+        '<div id="bodyContent">' +
+        "<br><b>City:</b> " + (city || 'N/A') +
+        "<br><b>Capacity:</b> " + (capacity || 'N/A') +
+        homeRow +
+        statusRow +
+        "<br><b>League:</b> " + leagueName +
+        "</div>" +
+        "</div>";
+}
+
+function applyFormerIconStyle(iconImage, isActive) {
+    if (!isActive) {
+        iconImage.style.border = "2px dashed #6c757d";
+        iconImage.style.borderRadius = "50%";
+        iconImage.style.padding = "2px";
+        iconImage.style.backgroundColor = "rgba(255, 255, 255, 0.85)";
+    }
+}
+
 function addMarker() {
     for (let i = 0; i < markerLat.length; i++) {
+        const isActive = groundActiveArray[i] !== false;
+        const formerYears = groundFormerYearsArray[i] || '';
+        const historyReason = groundHistoryReasonArray[i] || '';
+
         const iconImage = document.createElement('img');
         if (homeTeamImageArray[i] && homeTeamImageArray[i].trim() !== '' && homeTeamImageArray[i] !== 'null') {
             iconImage.src = homeTeamImageArray[i];
@@ -266,27 +330,31 @@ function addMarker() {
         } else {
             iconImage.src = icons.stadium.icon;
         }
+        applyFormerIconStyle(iconImage, isActive);
 
         let allGrounds = new google.maps.marker.AdvancedMarkerElement({
             position: new google.maps.LatLng(markerLat[i], markerLong[i]),
             content: iconImage,
             map: map,
-            title: groundNameArray[i],
+            title: isActive ? groundNameArray[i] : groundNameArray[i] + " (Former)",
         });
 
         allGrounds.leagueId = leagueIdArray[i];
+        allGrounds.isActive = isActive;
+        allGrounds.formerYears = formerYears;
+        allGrounds.historyReason = historyReason;
 
         let infoWindow = new google.maps.InfoWindow({
-            content: '<div id="content">' +
-                '<div id="siteNotice"></div>' +
-                '<h2 id="firstHeading" class="firstHeading">' + groundNameArray[i] + '</h2>' +
-                '<div id="bodyContent">' +
-                "<br><b>City:</b> " + groundCityArray[i] +
-                "<br><b>Capacity:</b> " + groundCapacityArray[i] +
-                "<br><b>Home to:</b> " + groundHomeToArray[i] +
-                "<br><b>League:</b> " + competitions.get(parseInt(leagueIdArray[i])) +
-                "</div>" +
-                "</div>"
+            content: buildInfoWindowContent(
+                groundNameArray[i],
+                groundCityArray[i],
+                groundCapacityArray[i],
+                groundHomeToArray[i],
+                leagueIdArray[i],
+                isActive,
+                formerYears,
+                historyReason
+            )
         });
 
         allGrounds.addListener("click", () => {
@@ -310,6 +378,10 @@ function addMarker() {
 
 function createAllVisitedMarkers() {
     for (let i = 0; i < vMarkerLat.length; i++) {
+        const isActive = vGroundActiveArray[i] !== false;
+        const formerYears = vGroundFormerYearsArray[i] || '';
+        const historyReason = vGroundHistoryReasonArray[i] || '';
+
         const iconVisitedImage = document.createElement('img');
         if (vHomeTeamImageArray[i] && vHomeTeamImageArray[i].trim() !== '' && vHomeTeamImageArray[i] !== 'null') {
             iconVisitedImage.src = vHomeTeamImageArray[i];
@@ -318,25 +390,33 @@ function createAllVisitedMarkers() {
         } else {
             iconVisitedImage.src = icons.visitedStadium.icon;
         }
+        applyFormerIconStyle(iconVisitedImage, isActive);
+        if (!isActive) {
+            iconVisitedImage.style.filter = "sepia(55%)";
+        }
 
         let visitedGrounds = new google.maps.marker.AdvancedMarkerElement({
             position: new google.maps.LatLng(vMarkerLat[i], vMarkerLong[i]),
             content: iconVisitedImage,
+            title: isActive ? vGroundNameArray[i] : vGroundNameArray[i] + " (Former)",
         });
 
         visitedGrounds.leagueId = vLeagueIdArray[i];
+        visitedGrounds.isActive = isActive;
+        visitedGrounds.formerYears = formerYears;
+        visitedGrounds.historyReason = historyReason;
 
         let infoWindow = new google.maps.InfoWindow({
-            content: '<div id="content">' +
-                '<div id="siteNotice"></div>' +
-                '<h2 id="firstHeading" class="firstHeading">' + vGroundNameArray[i] + '</h2>' +
-                '<div id="bodyContent">' +
-                "<br><b>City:</b> " + vGroundCityArray[i] +
-                "<br><b>Capacity:</b> " + vGroundCapacityArray[i] +
-                "<br><b>Home to:</b> " + vGroundHomeToArray[i] +
-                "<br><b>League:</b> " + competitions.get(parseInt(vLeagueIdArray[i])) +
-                "</div>" +
-                "</div>"
+            content: buildInfoWindowContent(
+                vGroundNameArray[i],
+                vGroundCityArray[i],
+                vGroundCapacityArray[i],
+                vGroundHomeToArray[i],
+                vLeagueIdArray[i],
+                isActive,
+                formerYears,
+                historyReason
+            )
         });
 
         visitedGrounds.addListener("click", () => {
@@ -389,45 +469,67 @@ function updateMap() {
         }
     });
 
+    const allLeaguesCheckbox = leagueFilterDiv.querySelector('input[value="all"]');
+    const allLeaguesSelected = allLeaguesCheckbox ? allLeaguesCheckbox.checked : false;
+
+    function matchesLeagueFilter(marker) {
+        if (selectedLeagues.includes(marker.leagueId)) {
+            return true;
+        }
+        // Allow unlinked former grounds (leagueId 0) to appear when "All Leagues" is selected
+        if (!marker.isActive && (!marker.leagueId || marker.leagueId === '0') && allLeaguesSelected) {
+            return true;
+        }
+        return false;
+    }
+
     removeAllMarkers();
     removeAllVisitedMarkers();
 
     if (activeButtonState === 'visited') {
         for (let i = 0; i < allVisitedMarkers.length; i++) {
-            if (selectedLeagues.includes(allVisitedMarkers[i].leagueId)) {
+            if (matchesLeagueFilter(allVisitedMarkers[i])) {
                 allVisitedMarkers[i].setMap(map);
             }
         }
     } else if (activeButtonState === 'combined') {
         const visitedCoords = new Set();
         for (let i = 0; i < allVisitedMarkers.length; i++) {
-            if (selectedLeagues.includes(allVisitedMarkers[i].leagueId)) {
+            if (matchesLeagueFilter(allVisitedMarkers[i])) {
                 visitedCoords.add(getCoordString(allVisitedMarkers[i].position));
             }
         }
 
         for (let i = 0; i < markers.length; i++) {
-            if (selectedLeagues.includes(markers[i].leagueId)) {
-                markers[i].setMap(map);
-                const markerCoord = getCoordString(markers[i].position);
+            const marker = markers[i];
+            if (!marker.isActive && !showFormerGrounds) {
+                continue;
+            }
+            if (matchesLeagueFilter(marker)) {
+                marker.setMap(map);
+                const markerCoord = getCoordString(marker.position);
                 const isVisited = visitedCoords.has(markerCoord);
-                const iconImage = markers[i].content;
+                const iconImage = marker.content;
 
                 if (isVisited) {
-                    iconImage.style.filter = "";
+                    iconImage.style.filter = marker.isActive ? "" : "sepia(55%)";
                     iconImage.style.opacity = "1";
                 } else {
                     iconImage.style.filter = "grayscale(100%)";
-                    iconImage.style.opacity = "0.6";
+                    iconImage.style.opacity = marker.isActive ? "0.6" : "0.45";
                 }
             }
         }
     } else { // 'all' state
         for (let i = 0; i < markers.length; i++) {
-            if (selectedLeagues.includes(markers[i].leagueId)) {
-                markers[i].setMap(map);
-                const iconImage = markers[i].content;
-                iconImage.style.filter = "";
+            const marker = markers[i];
+            if (!marker.isActive && !showFormerGrounds) {
+                continue;
+            }
+            if (matchesLeagueFilter(marker)) {
+                marker.setMap(map);
+                const iconImage = marker.content;
+                iconImage.style.filter = marker.isActive ? "" : "sepia(55%)";
                 iconImage.style.opacity = "1";
             }
         }

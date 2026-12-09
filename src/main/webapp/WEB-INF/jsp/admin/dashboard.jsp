@@ -37,10 +37,18 @@
                 </c:forEach>
             </select>
         </div>
+        <div class="col-md-6 hidden" id="groundStatusFilterContainer">
+            <select id="groundStatusFilter" class="form-control" onchange="filterTable()">
+                <option value="">All Grounds (Active &amp; Former)</option>
+                <option value="Active">Active Only</option>
+                <option value="Former">Former / Demolished Only</option>
+            </select>
+        </div>
     </div>
 
     <!-- Teams Table -->
     <div id="teamsTab">
+        <div class="table-responsive">
         <table class="table table-striped table-hover" id="teamsTable">
             <thead>
                 <tr>
@@ -63,10 +71,16 @@
                 </c:forEach>
             </tbody>
         </table>
+        </div>
     </div>
 
     <!-- Grounds Table -->
     <div id="groundsTab" class="hidden">
+        <div class="mb-3">
+            <a href="${pageContext.request.contextPath}/admin/dashboard/addGround" class="btn btn-success btn-sm">+ Add Ground</a>
+            <a href="${pageContext.request.contextPath}/admin/dashboard/addGround?former=true" class="btn btn-outline-secondary btn-sm">+ Add Old / Former Ground</a>
+        </div>
+        <div class="table-responsive">
         <table class="table table-striped table-hover" id="groundsTable">
             <thead>
                 <tr>
@@ -75,6 +89,7 @@
                     <th onclick="sortTable('groundsTable', 2)" style="cursor: pointer;">City &#x21D5;</th>
                     <th onclick="sortTable('groundsTable', 3)" style="cursor: pointer;">Capacity &#x21D5;</th>
                     <th onclick="sortTable('groundsTable', 4)" style="cursor: pointer;">Aliases &#x21D5;</th>
+                    <th onclick="sortTable('groundsTable', 5)" style="cursor: pointer;">Status &#x21D5;</th>
                 </tr>
             </thead>
             <tbody>
@@ -85,10 +100,21 @@
                         <td>${ground.city}</td>
                         <td>${ground.capacity}</td>
                         <td>${ground.aliases}</td>
+                        <td>
+                            <c:choose>
+                                <c:when test="${ground.active == false}">
+                                    <span class="badge badge-secondary" style="background-color:#6c757d;color:#fff;padding:4px 8px;border-radius:4px;">Former</span>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="badge badge-success" style="background-color:#28a745;color:#fff;padding:4px 8px;border-radius:4px;">Active</span>
+                                </c:otherwise>
+                            </c:choose>
+                        </td>
                     </tr>
                 </c:forEach>
             </tbody>
         </table>
+        </div>
     </div>
 
 </div>
@@ -105,8 +131,10 @@
 
         if (tabId === 'teams') {
             document.getElementById('leagueFilterContainer').style.display = 'block';
+            document.getElementById('groundStatusFilterContainer').classList.add('hidden');
         } else {
             document.getElementById('leagueFilterContainer').style.display = 'none';
+            document.getElementById('groundStatusFilterContainer').classList.remove('hidden');
         }
 
         document.getElementById(tabId + 'Tab').classList.remove('hidden');
@@ -119,6 +147,7 @@
         input = document.getElementById("searchInput");
         filter = input.value.toUpperCase();
         var leagueInput = document.getElementById("leagueFilter").value;
+        var statusInput = document.getElementById("groundStatusFilter").value;
 
         table = document.getElementById(currentTab + "Table");
         tr = table.getElementsByTagName("tr");
@@ -140,6 +169,20 @@
             }
 
             if (!matchesLeague) continue;
+
+            // Check Status filter if we're on the grounds tab
+            var matchesStatus = true;
+            if (currentTab === 'grounds' && statusInput !== "") {
+                var statusCell = td[5];
+                if (statusCell) {
+                    var statusVal = (statusCell.textContent || statusCell.innerText).trim();
+                    if (statusVal !== statusInput) {
+                        matchesStatus = false;
+                    }
+                }
+            }
+
+            if (!matchesStatus) continue;
 
             if (filter === "") {
                 tr[i].style.display = "";

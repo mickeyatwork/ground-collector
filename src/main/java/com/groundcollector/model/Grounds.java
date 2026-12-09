@@ -23,6 +23,10 @@ public class Grounds {
     private String homeTeamImage;
     @Transient
     private Integer leagueId;
+    @Transient
+    private String formerYears;
+    @Transient
+    private String historyReason;
 
     public Grounds(String name, String capacity, Integer built, Boolean active) {
         this.name = name;
@@ -98,6 +102,21 @@ public class Grounds {
         this.homeTeam = homeTeam;
         this.homeTeamImage = homeTeamImage;
         this.leagueId = leagueId;
+    }
+
+    public Grounds(Integer id, String name, String lat, String lng, String capacity, String city, String homeTeam, String homeTeamImage, Integer leagueId, Boolean active, String formerYears, String historyReason) {
+        this.id = id;
+        this.name = name;
+        this.lat = lat;
+        this.lng = lng;
+        this.capacity = capacity;
+        this.city = city;
+        this.homeTeam = homeTeam;
+        this.homeTeamImage = homeTeamImage;
+        this.leagueId = leagueId;
+        this.active = active;
+        this.formerYears = formerYears;
+        this.historyReason = historyReason;
     }
 
     public Grounds(String capacity, String image) {
@@ -215,6 +234,22 @@ public class Grounds {
 
     public void setLeagueId(Integer leagueId) {
         this.leagueId = leagueId;
+    }
+
+    public String getFormerYears() {
+        return formerYears;
+    }
+
+    public void setFormerYears(String formerYears) {
+        this.formerYears = formerYears;
+    }
+
+    public String getHistoryReason() {
+        return historyReason;
+    }
+
+    public void setHistoryReason(String historyReason) {
+        this.historyReason = historyReason;
     }
 
     public String toString() {

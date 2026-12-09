@@ -117,6 +117,21 @@
         </c:forEach>;
         leagueIdArray = leagueId.split(",");
 
+        let groundActiveArray = [
+            <c:forEach var="s" items="${geoLocData}">
+            ${s.active == null ? true : s.active},
+            </c:forEach>];
+
+        let groundFormerYearsArray = [
+            <c:forEach var="s" items="${geoLocData}">
+            '<c:out value="${s.formerYears}" />',
+            </c:forEach>];
+
+        let groundHistoryReasonArray = [
+            <c:forEach var="s" items="${geoLocData}">
+            '<c:out value="${s.historyReason}" />',
+            </c:forEach>];
+
         // Get visited markers from the db
         let vMarkerLat, vMarkerLong, vGroundNameArray, vGroundCityArray, vGroundCapacityArray, vGroundHomeToArray, vHomeTeamImageArray, vLeagueIdArray;
 
@@ -164,6 +179,21 @@
         vLeagueId += '<c:out value="${v.leagueId}" />,'
         </c:forEach>;
         vLeagueIdArray = vLeagueId.split(",");
+
+        let vGroundActiveArray = [
+            <c:forEach var="v" items="${geoLocVisited}">
+            ${v.active == null ? true : v.active},
+            </c:forEach>];
+
+        let vGroundFormerYearsArray = [
+            <c:forEach var="v" items="${geoLocVisited}">
+            '<c:out value="${v.formerYears}" />',
+            </c:forEach>];
+
+        let vGroundHistoryReasonArray = [
+            <c:forEach var="v" items="${geoLocVisited}">
+            '<c:out value="${v.historyReason}" />',
+            </c:forEach>];
 
         const competitions = new Map();
         <c:forEach var="c" items="${competitions}">

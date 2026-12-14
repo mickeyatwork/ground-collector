@@ -41,6 +41,7 @@
             <div class="dropdown-menu" id="adminDropdownMenu" aria-labelledby="adminDropdownToggle">
                 <a class="dropdown-item" href="${pageContext.request.contextPath}/admin/dashboard">Dashboard</a>
                 <a class="dropdown-item" href="${pageContext.request.contextPath}/admin/users">User Management</a>
+                <a class="dropdown-item" href="${pageContext.request.contextPath}/admin/stats">User Statistics</a>
                 <div class="dropdown-divider"></div>
                 <a class="dropdown-item" href="${pageContext.request.contextPath}/admin">Other Functions</a>
             </div>

@@ -5,25 +5,25 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize select2 for team dropdowns
     $('#homeTeamId').select2({
         placeholder: "--Select Option--",
-        width: '350px',
+        width: '100%',
         templateResult: formatTeam
     });
 
     $('#awayTeamId').select2({
         placeholder: "--Select Option--",
-        width: '350px',
+        width: '100%',
         templateResult: formatTeam
     });
 
     // Initialize select2 for venue and competition dropdowns
     $('#groundId').select2({
         placeholder: "--Select Option--",
-        width: '350px'
+        width: '100%'
     });
 
     $('#competitionId').select2({
         placeholder: "--Select Option--",
-        width: '350px'
+        width: '100%'
     });
 
     // Function to format teams in dropdown with logos
@@ -42,6 +42,16 @@ document.addEventListener('DOMContentLoaded', function() {
         );
 
         return $team;
+    }
+
+    // Show initial badges for the currently selected teams
+    var initialHomeImg = $('#homeTeamId').find('option:selected').data('img');
+    if (initialHomeImg) {
+        $('#homeBadge').attr('src', initialHomeImg);
+    }
+    var initialAwayImg = $('#awayTeamId').find('option:selected').data('img');
+    if (initialAwayImg) {
+        $('#awayBadge').attr('src', initialAwayImg);
     }
 
     // Update the badge when selection changes

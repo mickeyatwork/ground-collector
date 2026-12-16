@@ -37,6 +37,7 @@ public class CollectorSecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/travelLog*").authenticated()
                 .antMatchers("/menu*").authenticated()
                 .antMatchers("/map*").authenticated()
+                .antMatchers("/feedback*", "/feedback/**").authenticated()
                 .antMatchers("/editEntry*").authenticated()
                 .antMatchers("/deleteEntry*").authenticated()
                 //.antMatchers("/groundChecklist*").authenticated()

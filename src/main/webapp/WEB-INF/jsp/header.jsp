@@ -7,6 +7,7 @@
     <a class="navbar-brand" href="travelLog">Travel Log</a>
     <%--<a class="navbar-brand" href="groundChecklist">Ground Checklist</a>--%>
     <a class="navbar-brand" href="map">Map</a>
+    <a class="navbar-brand" href="${pageContext.request.contextPath}/feedback">Feedback</a>
     <sec:authorize access="hasAnyAuthority('ADMIN', 'ROLE_ADMIN')">
         <style>
             .admin-dropdown {
@@ -42,6 +43,7 @@
                 <a class="dropdown-item" href="${pageContext.request.contextPath}/admin/dashboard">Dashboard</a>
                 <a class="dropdown-item" href="${pageContext.request.contextPath}/admin/users">User Management</a>
                 <a class="dropdown-item" href="${pageContext.request.contextPath}/admin/stats">User Statistics</a>
+                <a class="dropdown-item" href="${pageContext.request.contextPath}/admin/feedback">Feedback</a>
                 <div class="dropdown-divider"></div>
                 <a class="dropdown-item" href="${pageContext.request.contextPath}/admin">Other Functions</a>
             </div>

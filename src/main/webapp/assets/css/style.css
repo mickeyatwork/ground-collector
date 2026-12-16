@@ -249,6 +249,39 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
+/* Feedback status badges */
+.status-badge {
+    display: inline-block;
+    padding: 0.3em 0.65em;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 12px;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.status-badge-lg {
+    font-size: 0.9rem;
+    padding: 0.4em 0.8em;
+}
+
+.status-new {
+    background-color: #1976d2;
+}
+
+.status-in-review {
+    background-color: #e67e22;
+}
+
+.status-resolved {
+    background-color: #6f42c1;
+}
+
+.status-dismissed {
+    background-color: #6c757d;
+}
+
 .container, .card, .jumbotron {
     animation: fadeIn 0.6s ease-out;
 }

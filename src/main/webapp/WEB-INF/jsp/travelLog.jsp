@@ -49,12 +49,7 @@
                 <c:forEach items="${travelLogList}" var="entry" varStatus="loop">
                     <div class="gc-fixture-card">
                         <div class="gc-card-topbar">
-                            <span class="text-muted">
-                                <c:out value="${entry.dateVisited}" />
-                                <c:if test="${not empty entry.competition}">
-                                    &nbsp;&middot;&nbsp;<c:out value="${entry.competition}" />
-                                </c:if>
-                            </span>
+                            <span class="gc-ground-heading"><c:out value="${entry.ground}" /></span>
                             <div class="gc-card-actions">
                                 <a href="editEntry?entId=${entry.id}">Edit</a>
                                 <a class="text-danger" href="deleteEntry?entId=${entry.id}">Delete</a>
@@ -76,10 +71,6 @@
                         </div>
 
                         <div class="gc-fixture-meta">
-                            <div>
-                                <span class="gc-meta-label">Venue</span>
-                                <span><c:out value="${entry.ground}" /></span>
-                            </div>
                             <div>
                                 <span class="gc-meta-label">Competition</span>
                                 <span><c:out value="${entry.competition}" /></span>

@@ -17,13 +17,13 @@
         .stat-card .stat-value {
             font-size: 2rem;
             font-weight: 700;
-            color: #1a237e;
+            color: var(--gc-text, #F8FAFC);
             line-height: 1.2;
         }
         .stat-card .stat-label {
             font-size: 0.9rem;
             font-weight: 600;
-            color: #4a148c;
+            color: var(--gc-primary, #F59E0B);
             margin-top: 0.25rem;
         }
         .feedback-description {

@@ -16,7 +16,7 @@
         .timeline {
             position: relative;
             padding-left: 1.5rem;
-            border-left: 2px solid rgba(156, 39, 176, 0.25);
+            border-left: 2px solid var(--gc-primary-ring, rgba(245, 158, 11, 0.30));
             margin-left: 0.75rem;
         }
         .timeline-item {
@@ -30,23 +30,23 @@
             width: 12px;
             height: 12px;
             border-radius: 50%;
-            background: #ab47bc;
-            border: 2px solid #fff;
-            box-shadow: 0 0 0 2px rgba(156, 39, 176, 0.25);
+            background: var(--gc-primary, #F59E0B);
+            border: 2px solid var(--gc-surface, #1E293B);
+            box-shadow: 0 0 0 2px var(--gc-primary-ring, rgba(245, 158, 11, 0.30));
         }
         .timeline-event {
             font-size: 0.9rem;
-            color: #495057;
+            color: var(--gc-text-secondary, #CBD5E1);
             padding: 0.25rem 0;
         }
         .internal-note-card {
-            background: #fff8e1 !important;
-            border: 1px solid #ffca28 !important;
+            background: var(--gc-warning-soft, rgba(245, 158, 11, 0.14)) !important;
+            border: 1px solid var(--gc-warning-border, rgba(245, 158, 11, 0.35)) !important;
         }
         .internal-note-card .card-header {
-            background: #ffecb3 !important;
-            color: #6d4c00 !important;
-            border-bottom: 1px solid #ffca28 !important;
+            background: rgba(245, 158, 11, 0.20) !important;
+            color: var(--gc-warning-text, #FDE68A) !important;
+            border-bottom: 1px solid var(--gc-warning-border, rgba(245, 158, 11, 0.35)) !important;
         }
     </style>
 </head>

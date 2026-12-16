@@ -53,9 +53,10 @@
         }
 
         .former-grounds-btn.active {
-            background-color: #343a40;
-            border-color: #343a40;
-            color: #fff;
+            background-color: #F59E0B;
+            border-color: #F59E0B;
+            color: #0F172A;
+            font-weight: 600;
         }
 
         @media (max-width: 768px) {

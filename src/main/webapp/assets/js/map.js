@@ -164,6 +164,7 @@ function createLeagueFilterControl() {
     const leagueFilterContainer = document.createElement("div");
     leagueFilterContainer.id = "leagueFilterContainer";
     leagueFilterContainer.style.backgroundColor = "#fff";
+    leagueFilterContainer.style.color = "#0F172A";
     leagueFilterContainer.style.border = "2px solid #fff";
     leagueFilterContainer.style.borderRadius = "3px";
     leagueFilterContainer.style.boxShadow = "0 2px 6px rgba(0,0,0,.3)";
@@ -266,14 +267,17 @@ function createCheckbox(text, value, checked) {
     input.id = uniqueId;
     input.value = value;
     input.checked = checked;
-    input.style.marginRight = "5px";
+    input.style.marginRight = "6px";
     input.style.cursor = "pointer";
+    input.style.accentColor = "#F59E0B";
 
     const label = document.createElement("label");
     label.htmlFor = uniqueId;
     label.textContent = text;
     label.style.fontFamily = "Roboto,Arial,sans-serif";
-    label.style.fontSize = "16px";
+    label.style.fontSize = "15px";
+    label.style.color = "#0F172A";
+    label.style.fontWeight = "500";
     label.style.cursor = "pointer";
 
     div.appendChild(input);
@@ -492,8 +496,12 @@ function updateMap() {
 
     if (activeButtonState === 'visited') {
         for (let i = 0; i < allVisitedMarkers.length; i++) {
-            if (matchesLeagueFilter(allVisitedMarkers[i])) {
-                allVisitedMarkers[i].setMap(map);
+            const marker = allVisitedMarkers[i];
+            if (!marker.isActive && !showFormerGrounds) {
+                continue;
+            }
+            if (matchesLeagueFilter(marker)) {
+                marker.setMap(map);
             }
         }
     } else if (activeButtonState === 'combined') {

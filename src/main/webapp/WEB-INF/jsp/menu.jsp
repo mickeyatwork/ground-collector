@@ -13,53 +13,18 @@
     <title>Home</title>
     <!-- Bootstrap core CSS -->
     <link href="assets/css/bootstrap.min.css" rel="stylesheet" integrity="9IVa20McObhMr6JXg6G9MW6nh7IgLsddsd7zslDrJuIhyu15CCWzSx/uB57RaFQ8" crossorigin="anonymous">
-<link href="assets/css/style.css" rel="stylesheet">
+    <link href="assets/css/style.css" rel="stylesheet">
 
-    <meta name="theme-color" content="#563d7c">
-
+    <meta name="theme-color" content="#090E1A">
 
     <style>
         .error {
-            color: #ff0000;
-        }
-
-        .table_borders {
-            border: 1px solid #0c5460;
-            border-collapse: collapse;
+            color: var(--gc-danger-text, #fca5a5);
         }
 
         img[src=""] {
             display: none;
         }
-<%-- Styling we could mess around with in the future
-        /* Style the links inside the navigation bar */
-        .topnav a {
-            float: left;
-            color: #f2f2f2;
-            text-align: center;
-            padding: 5px 0px;
-            text-decoration: none;
-            font-size: 20px;
-        }
-
-        /* Change the color of links on hover */
-        .topnav a:hover {
-            background-color: #01efff;
-            color: #000000;
-        }
-
-        /* Add a color to the active/current link */
-        .topnav a.active {
-            background-color: #01efff;
-            color: #c2ff00;
-        }
-
-        /* Right-aligned section inside the top navigation */
-        .topnav-right {
-            float: right;
-        }
-        --%>
-
     </style>
     <!-- Custom styles for this template-->
     <link href="navbar-top.css" rel="stylesheet">
@@ -69,45 +34,101 @@
 <jsp:include page="/WEB-INF/jsp/header.jsp" />
 
 <div class="container">
-    <div>
-        <h2>Recent Activity & Stats</h2>
-        <br>
-        <p><strong>Travel Log count:</strong> ${logCount.logCount}<br></p>
+    <!-- Header row with quick actions -->
+    <div class="gc-home-header">
+        <div>
+            <h1 class="mb-1">Recent Activity &amp; Stats</h1>
+            <p class="text-muted mb-0">Your matchday overview and latest ground visited</p>
+        </div>
+        <div class="d-flex flex-wrap" style="gap: 0.5rem;">
+            <a href="map" class="btn btn-secondary">View Map</a>
+            <a href="newEntry" class="btn btn-primary">+ New Entry</a>
+        </div>
     </div>
-    <div>
-        <p><strong>Total Grounds visited:</strong> ${logCount.uniqueVisitCount}<br></p>
+
+    <!-- Summary Stat Cards -->
+    <div class="row">
+        <div class="col-6 col-md-4 mb-3">
+            <div class="gc-stat-card">
+                <div class="gc-stat-value">${logCount.logCount}</div>
+                <div class="gc-stat-label">Matches Logged</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 mb-3">
+            <div class="gc-stat-card">
+                <div class="gc-stat-value">${logCount.uniqueVisitCount}</div>
+                <div class="gc-stat-label">Grounds Visited</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4 mb-3">
+            <div class="gc-stat-card">
+                <div class="gc-stat-value-sm">
+                    <c:choose>
+                        <c:when test="${empty mostVisited}">
+                            <span class="text-muted">—</span>
+                        </c:when>
+                        <c:otherwise>
+                            <c:forEach items="${mostVisited}" var="mv" varStatus="loop">
+                                <div>${mv.visitedGround} <span class="text-muted">(${mv.visitCount})</span></div>
+                            </c:forEach>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
+                <div class="gc-stat-label">Most Visited</div>
+            </div>
+        </div>
     </div>
-    <div>
-        <p> <strong>Most Visited:</strong>
-        <c:forEach items="${mostVisited}" var="mostVisited" varStatus="loop">
-           ${mostVisited.visitedGround} (${mostVisited.visitCount})<br>
-        </c:forEach>
-        </p>
+
+    <!-- Most Recent Entry -->
+    <div class="d-flex align-items-center justify-content-between mt-3 mb-2">
+        <h3 class="mb-0">Most Recent Entry</h3>
+        <a href="travelLog" class="small font-weight-bold">View Travel Log &rarr;</a>
     </div>
-    <div><p>-------------------------------------</p></div>
-    <div>
-        <table>
-            <tr>
-                <td><h3>Most recent entry</h3><br></td>
-            </tr>
-            <tr>
-                <td>
-                <c:choose>
-                <c:when test="${menu.id==0}">
-                    <p>No entries available</p>
-                </c:when>
-                <c:otherwise>
-                    <p><strong>Fixture:</strong> <img src='${menu.homeBadge}' height=30px width=30px> ${menu.homeTeam} <span style="color: black;">Vs</span> ${menu.awayTeam} <img src='${menu.awayBadge}' height=30px width=30px></p>
-                    <p><strong>Score:</strong> ${menu.score}</p>
-                    <p><strong>Competition:</strong> ${menu.competition}</p>
-                    <p><strong>Date:</strong> ${menu.dateVisited}</p>
-                    <p><strong>Venue:</strong> ${menu.ground}</p>
-                    <p><strong>Notes:</strong> ${menu.notes}</p>
-                </c:otherwise>
-                </c:choose>
-                </td>
-            </tr>
-        </table>
+
+    <div class="gc-fixture-card">
+        <c:choose>
+            <c:when test="${menu.id==0}">
+                <p class="text-muted mb-2">No match entries logged yet.</p>
+                <a href="newEntry" class="btn btn-sm btn-primary">Log your first match</a>
+            </c:when>
+            <c:otherwise>
+                <div class="gc-scoreboard">
+                    <div class="gc-team gc-team-home">
+                        <img class="gc-team-badge" src="${menu.homeBadge}" alt="">
+                        <span class="gc-team-name"><c:out value="${menu.homeTeam}" /></span>
+                    </div>
+                    <div class="gc-score-wrap">
+                        <span class="gc-score-pill"><c:out value="${menu.score}" /></span>
+                    </div>
+                    <div class="gc-team gc-team-away">
+                        <img class="gc-team-badge" src="${menu.awayBadge}" alt="">
+                        <span class="gc-team-name"><c:out value="${menu.awayTeam}" /></span>
+                    </div>
+                </div>
+
+                <div class="gc-fixture-meta">
+                    <div>
+                        <span class="gc-meta-label">Venue</span>
+                        <span><c:out value="${menu.ground}" /></span>
+                    </div>
+                    <div>
+                        <span class="gc-meta-label">Competition</span>
+                        <span><c:out value="${menu.competition}" /></span>
+                    </div>
+                    <div>
+                        <span class="gc-meta-label">Date</span>
+                        <span><c:out value="${menu.dateVisited}" /></span>
+                    </div>
+                </div>
+
+                <c:if test="${not empty menu.notes}">
+                    <div class="gc-fixture-notes">
+                        <span class="gc-meta-label">Notes</span>
+                        <p class="gc-notes-text"><c:out value="${menu.notes}" /></p>
+                    </div>
+                </c:if>
+            </c:otherwise>
+        </c:choose>
     </div>
 
     <div class="control-group">
@@ -115,6 +136,3 @@
 </div>
 </body>
 </html>
-
-
-

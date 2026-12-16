@@ -17,18 +17,18 @@
         .stat-card .stat-value {
             font-size: 2rem;
             font-weight: 700;
-            color: #1a237e;
+            color: var(--gc-text, #F8FAFC);
             line-height: 1.2;
         }
         .stat-card .stat-label {
             font-size: 0.9rem;
             font-weight: 600;
-            color: #4a148c;
+            color: var(--gc-primary, #F59E0B);
             margin-top: 0.25rem;
         }
         .stat-card .stat-sub {
             font-size: 0.8rem;
-            color: #6c757d;
+            color: var(--gc-text-muted, #94A3B8);
         }
         th.sortable {
             cursor: pointer;

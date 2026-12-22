@@ -1,16 +1,16 @@
 package com.groundcollector.account.repository;
 
-import com.groundcollector.account.model.Password;
 import com.groundcollector.account.model.ResetToken;
-import org.springframework.stereotype.Repository;
 
-@Repository
+import java.sql.Timestamp;
+
 public interface PasswordRepository {
 
-    void saveToken(ResetToken resetToken);
+    void deleteUnusedTokensForUser(int userId);
 
-    ResetToken findByToken(String token);
+    void saveToken(int userId, String tokenHash, Timestamp expiresAt);
 
-    void update(Password password, String username);
+    ResetToken findValidTokenByHash(String tokenHash);
 
+    void markTokenUsed(long tokenId);
 }

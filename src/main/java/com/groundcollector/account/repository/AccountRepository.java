@@ -2,6 +2,7 @@ package com.groundcollector.account.repository;
 
 import com.groundcollector.account.model.Account;
 import com.groundcollector.account.model.UserDetails;
+import com.groundcollector.account.model.UserProfile;
 import com.groundcollector.account.model.VerificationToken;
 import java.util.List;
 
@@ -43,4 +44,28 @@ public interface AccountRepository {
     boolean existsByUsername(String username);
 
     boolean existsByEmail(String email);
+
+    UserProfile findProfileByUsername(String username);
+
+    UserProfile findProfileById(int userId);
+
+    UserProfile findProfileByEmail(String email);
+
+    boolean existsByUsernameExcludingUser(String username, int userId);
+
+    void updateProfileDetails(int userId, String firstName, String lastName, int teamId);
+
+    List<String> findAuthoritiesByUsername(String username);
+
+    void deleteAuthoritiesByUsername(String username);
+
+    void insertAuthorities(String username, List<String> authorities);
+
+    void updateUsernameInUsers(int userId, String newUsername);
+
+    String findPasswordHashByUserId(int userId);
+
+    void updatePasswordByUserId(int userId, String encodedPassword);
+
+    void deletePersistentLogins(String username);
 }

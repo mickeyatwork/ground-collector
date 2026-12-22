@@ -3,6 +3,7 @@ package com.groundcollector.account.repository;
 
 import com.groundcollector.account.model.Account;
 import com.groundcollector.account.model.UserDetails;
+import com.groundcollector.account.model.UserProfile;
 import com.groundcollector.account.model.VerificationToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,6 +15,7 @@ import javax.sql.DataSource;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Iterator;
+import java.util.List;
 
 @Repository
 public class AccountRepositoryImpl implements AccountRepository {
@@ -169,5 +171,125 @@ public class AccountRepositoryImpl implements AccountRepository {
                 Integer.class,
                 email);
         return count != null && count > 0;
+    }
+
+    private static final RowMapper<UserProfile> USER_PROFILE_ROW_MAPPER = new RowMapper<UserProfile>() {
+        @Override
+        public UserProfile mapRow(ResultSet rs, int rowNum) throws SQLException {
+            UserProfile profile = new UserProfile();
+            profile.setId(rs.getInt("id"));
+            profile.setUsername(rs.getString("username"));
+            profile.setEmail(rs.getString("email"));
+            profile.setFirstName(rs.getString("first_name"));
+            profile.setLastName(rs.getString("last_name"));
+            profile.setFavouriteTeam(rs.getInt("team_id"));
+            return profile;
+        }
+    };
+
+    @Override
+    public UserProfile findProfileByUsername(String username) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        List<UserProfile> results = template.query(
+                "SELECT id, username, email, first_name, last_name, team_id FROM users WHERE username = ?",
+                USER_PROFILE_ROW_MAPPER,
+                username);
+        return results.isEmpty() ? null : results.get(0);
+    }
+
+    @Override
+    public UserProfile findProfileById(int userId) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        List<UserProfile> results = template.query(
+                "SELECT id, username, email, first_name, last_name, team_id FROM users WHERE id = ?",
+                USER_PROFILE_ROW_MAPPER,
+                userId);
+        return results.isEmpty() ? null : results.get(0);
+    }
+
+    @Override
+    public UserProfile findProfileByEmail(String email) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        List<UserProfile> results = template.query(
+                "SELECT id, username, email, first_name, last_name, team_id FROM users WHERE LOWER(email) = LOWER(?)",
+                USER_PROFILE_ROW_MAPPER,
+                email);
+        return results.isEmpty() ? null : results.get(0);
+    }
+
+    @Override
+    public boolean existsByUsernameExcludingUser(String username, int userId) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        Integer count = template.queryForObject(
+                "SELECT COUNT(*) FROM users WHERE LOWER(username) = LOWER(?) AND id <> ?",
+                Integer.class,
+                username,
+                userId);
+        return count != null && count > 0;
+    }
+
+    @Override
+    public void updateProfileDetails(int userId, String firstName, String lastName, int teamId) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        template.update(
+                "UPDATE users SET first_name = ?, last_name = ?, team_id = ? WHERE id = ?",
+                firstName,
+                lastName,
+                teamId,
+                userId);
+    }
+
+    @Override
+    public List<String> findAuthoritiesByUsername(String username) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        return template.queryForList(
+                "SELECT authority FROM authorities WHERE username = ?",
+                String.class,
+                username);
+    }
+
+    @Override
+    public void deleteAuthoritiesByUsername(String username) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        template.update("DELETE FROM authorities WHERE username = ?", username);
+    }
+
+    @Override
+    public void insertAuthorities(String username, List<String> authorities) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        for (String authority : authorities) {
+            template.update(
+                    "INSERT INTO authorities (username, authority) VALUES (?, ?)",
+                    username,
+                    authority);
+        }
+    }
+
+    @Override
+    public void updateUsernameInUsers(int userId, String newUsername) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        template.update("UPDATE users SET username = ? WHERE id = ?", newUsername, userId);
+    }
+
+    @Override
+    public String findPasswordHashByUserId(int userId) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        List<String> results = template.queryForList(
+                "SELECT password FROM users WHERE id = ?",
+                String.class,
+                userId);
+        return results.isEmpty() ? null : results.get(0);
+    }
+
+    @Override
+    public void updatePasswordByUserId(int userId, String encodedPassword) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        template.update("UPDATE users SET password = ? WHERE id = ?", encodedPassword, userId);
+    }
+
+    @Override
+    public void deletePersistentLogins(String username) {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        template.update("DELETE FROM persistent_logins WHERE username = ?", username);
     }
 }

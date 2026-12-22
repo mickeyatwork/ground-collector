@@ -1,52 +1,54 @@
 package com.groundcollector.account.model;
 
-import java.util.Calendar;
-import java.util.Date;
+import java.sql.Timestamp;
 
 public class ResetToken {
 
-    public static final int EXPIRATION = 60 * 24;
+    public static final int EXPIRATION_MINUTES = 60;
 
-    private String token;
-    private String email;
-    private String username;
-    private Date expiryDate;
+    private long id;
+    private int userId;
+    private String tokenHash;
+    private Timestamp expiresAt;
+    private Timestamp usedAt;
 
-    public String getToken() {
-        return token;
+    public long getId() {
+        return id;
     }
 
-    public void setToken(String token) {
-        this.token = token;
+    public void setId(long id) {
+        this.id = id;
     }
 
-    public String getEmail() {
-        return email;
+    public int getUserId() {
+        return userId;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    public void setUserId(int userId) {
+        this.userId = userId;
     }
 
-    public String getUsername() {
-        return username;
+    public String getTokenHash() {
+        return tokenHash;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
+    public void setTokenHash(String tokenHash) {
+        this.tokenHash = tokenHash;
     }
 
-    public Date getExpiryDate() {
-        return expiryDate;
+    public Timestamp getExpiresAt() {
+        return expiresAt;
     }
 
-    public void setExpiryDate(Date expiryDate) {
-        this.expiryDate = expiryDate;
+    public void setExpiresAt(Timestamp expiresAt) {
+        this.expiresAt = expiresAt;
     }
 
-    public Date calculateExpiryDate(int expiryTimeInMinutes) {
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.MINUTE, expiryTimeInMinutes);
-        return cal.getTime();
+    public Timestamp getUsedAt() {
+        return usedAt;
+    }
+
+    public void setUsedAt(Timestamp usedAt) {
+        this.usedAt = usedAt;
     }
 }

@@ -51,6 +51,12 @@
         </div>
     </c:if>
 
+    <c:if test="${not empty param.passwordReset}" >
+        <div class="alert alert-success" role="alert">
+            Your password has been reset. You can now log in with your new password.
+        </div>
+    </c:if>
+
     <c:if test="${not empty param.error}" >
         <div class="alert alert-danger" role="alert">
             <c:choose>
@@ -74,6 +80,10 @@
     </form:form>
 
     <div class="mt-3">
+        <a href="forgot-password">Forgot your password?</a>
+    </div>
+
+    <div class="mt-2">
         Don't have an account? <a href="account">Sign up here</a>
     </div>
 

@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -38,12 +39,12 @@ public class PasswordServiceImpl implements PasswordService {
                                AccountRepository accountRepository,
                                PasswordEncoder passwordEncoder,
                                EmailService emailService,
-                               @Value("${app.base-url:http://localhost:5000/GroundCollector}") String baseUrl) {
+                               @Value("${app.base-url:}") String baseUrl) {
         this.passwordRepository = passwordRepository;
         this.accountRepository = accountRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
-        this.baseUrl = baseUrl != null ? baseUrl.replaceAll("/+$", "") : "";
+        this.baseUrl = baseUrl != null ? baseUrl.trim().replaceAll("/+$", "") : "";
     }
 
     @Override
@@ -66,8 +67,18 @@ public class PasswordServiceImpl implements PasswordService {
         passwordRepository.deleteUnusedTokensForUser(user.getId());
         passwordRepository.saveToken(user.getId(), tokenHash, expiresAt);
 
-        String resetUrl = baseUrl + "/reset-password?token=" + rawToken;
+        String resetUrl = resolveBaseUrl() + "/reset-password?token=" + rawToken;
         emailService.sendPasswordResetEmail(user.getEmail(), user.getFirstName(), resetUrl);
+    }
+
+    private String resolveBaseUrl() {
+        if (!baseUrl.isEmpty()) {
+            return baseUrl;
+        }
+        return ServletUriComponentsBuilder.fromCurrentContextPath()
+                .build()
+                .toUriString()
+                .replaceAll("/+$", "");
     }
 
     @Override

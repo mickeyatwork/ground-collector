@@ -25,6 +25,7 @@
                 <%--<a class="gc-nav-link" data-nav-path="/groundChecklist" href="${pageContext.request.contextPath}/groundChecklist">Ground Checklist</a>--%>
                 <a class="gc-nav-link" data-nav-path="/map" href="${pageContext.request.contextPath}/map">Map</a>
                 <a class="gc-nav-link" data-nav-path="/feedback" href="${pageContext.request.contextPath}/feedback">Feedback</a>
+                <a class="gc-nav-link" data-nav-path="/preferences" href="${pageContext.request.contextPath}/preferences">Preferences</a>
 
                 <sec:authorize access="hasAnyAuthority('ADMIN', 'ROLE_ADMIN')">
                     <div class="dropdown admin-dropdown" id="adminDropdown">

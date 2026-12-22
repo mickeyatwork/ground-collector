@@ -1,13 +1,10 @@
 package com.groundcollector.account.service;
 
-import com.groundcollector.account.model.Password;
-import com.groundcollector.account.model.ResetToken;
-
 public interface PasswordService {
 
-    void createResetToken (Password password, String token);
+    void requestPasswordReset(String email);
 
-    boolean confirmResetToken (ResetToken token);
+    boolean isTokenValid(String rawToken);
 
-    void update(Password password, String username);
+    void resetPassword(String rawToken, String newPassword, String confirmPassword);
 }

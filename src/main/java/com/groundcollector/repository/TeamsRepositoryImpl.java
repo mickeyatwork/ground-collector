@@ -32,8 +32,8 @@ public class TeamsRepositoryImpl implements TeamsRepository {
                 teams.setId(result.getInt("id"));
                 teams.setName(result.getString("name"));
                 listOfTeams.add(teams);
-               System.out.println("Team ID: " + teams.getId());
-               System.out.println("Team Name: " + teams.getName());
+                System.out.println("Team ID: " + teams.getId());
+                System.out.println("Team Name: " + teams.getName());
 
                 return teams;
             }
@@ -58,16 +58,18 @@ public class TeamsRepositoryImpl implements TeamsRepository {
     public List<Teams> populateDropdown(List<Teams> dropdown) {
         JdbcTemplate template = new JdbcTemplate(dataSource);
 
-        template.query("SELECT id,name,logo,league_id FROM teams ORDER BY name ASC ", new RowMapper<List<Teams>>() {
+        template.query("SELECT id,name,logo,league_id,ground_id FROM teams ORDER BY name ASC ", new RowMapper<List<Teams>>() {
 
-                    public List<Teams> mapRow(ResultSet result, int rowNum) throws SQLException {
+            public List<Teams> mapRow(ResultSet result, int rowNum) throws SQLException {
 
-                        dropdown.add(new Teams(result.getInt("id"), result.getString("name"), result.getString("logo"), result.getInt("league_id")));
+                Teams team = new Teams(result.getInt("id"), result.getString("name"), result.getString("logo"),
+                        result.getInt("league_id"));
+                team.setGroundId(result.getInt("ground_id"));
+                dropdown.add(team);
 
-                        return dropdown;
-                    }
-                }
-        );
+                return dropdown;
+            }
+        });
         return dropdown;
     }
 
@@ -76,7 +78,8 @@ public class TeamsRepositoryImpl implements TeamsRepository {
 
         JdbcTemplate template = new JdbcTemplate(dataSource);
 
-        for (Map<String, Object> teamsList : template.queryForList("SELECT id,name,ground_id,league_id,logo FROM teams WHERE id = ?",
+        for (Map<String, Object> teamsList : template.queryForList(
+                "SELECT id,name,ground_id,league_id,logo FROM teams WHERE id = ?",
                 teamId)) {
 
             team.setName((String) teamsList.get("name"));
@@ -94,7 +97,8 @@ public class TeamsRepositoryImpl implements TeamsRepository {
         JdbcTemplate template = new JdbcTemplate(dataSource);
 
         TeamsRepositoryImpl teamsRepositoryImpl = new TeamsRepositoryImpl();
-        for (Map<String, Object> individualTeam : template.queryForList("SELECT id,name,ground_id,league_id,logo FROM teams WHERE id = ?",
+        for (Map<String, Object> individualTeam : template.queryForList(
+                "SELECT id,name,ground_id,league_id,logo FROM teams WHERE id = ?",
                 teamName)) {
 
             team.setId((Integer) individualTeam.get("id"));
@@ -110,7 +114,8 @@ public class TeamsRepositoryImpl implements TeamsRepository {
     @Override
     public Teams findTeamIdByName2(Teams team, String teamName, JdbcTemplate template) {
 
-        for (Map<String, Object> individualTeam : template.queryForList("SELECT id,name,ground_id,league_id,logo,country,founded,nation FROM teams WHERE name = ?",
+        for (Map<String, Object> individualTeam : template.queryForList(
+                "SELECT id,name,ground_id,league_id,logo,country,founded,nation FROM teams WHERE name = ?",
                 teamName)) {
 
             team.setId((Integer) individualTeam.get("id"));
@@ -129,7 +134,8 @@ public class TeamsRepositoryImpl implements TeamsRepository {
     @Override
     public Teams findTeamById2(Teams team, Integer teamId, JdbcTemplate template) {
 
-        for (Map<String, Object> teamsList : template.queryForList("SELECT id,name,ground_id,league_id,logo FROM teams WHERE id = ?",
+        for (Map<String, Object> teamsList : template.queryForList(
+                "SELECT id,name,ground_id,league_id,logo FROM teams WHERE id = ?",
                 teamId)) {
 
             team.setName((String) teamsList.get("name"));

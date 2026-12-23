@@ -1,134 +1,82 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
-
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="">
-    <title>Admin</title>
-    <!-- Bootstrap core CSS -->
+    <title>Data Sync — Admin</title>
     <link href="assets/css/bootstrap.min.css" rel="stylesheet" integrity="9IVa20McObhMr6JXg6G9MW6nh7IgLsddsd7zslDrJuIhyu15CCWzSx/uB57RaFQ8" crossorigin="anonymous">
-<link href="assets/css/style.css" rel="stylesheet">
-
+    <link href="assets/css/style.css" rel="stylesheet">
     <meta name="theme-color" content="#090E1A">
-
-
-    <style>
-        .error {
-            color: #ff0000;
-        }
-
-        .errorblock {
-            color: #000;
-            background-color: #ffEEEE;
-            border: 3px solid #ff0000;
-            padding: 8px;
-            margin: 16px;
-        }
-    </style>
-
-    <script> let updateObject = {
-        "Teams": {
-            "Name": [],
-            "Home Ground": [],
-            "League": [],
-            "Logo": [],
-            "Nickname": [],
-        },
-        "Grounds": {
-            "Name": [],
-            "Aliases": [],
-            "Active": [],
-            "Capacity": []
-        }
-    }
-    window.onload = function() {
-        let dbSel = document.getElementById("db");
-        let actionSel = document.getElementById("action");
-        let fieldSel = document.getElementById("field");
-        for (let x in updateObject) {
-            dbSel.options[dbSel.options.length] = new Option(x, x);
-        }
-        dbSel.onchange = function() {
-            //empty action- and field- dropdowns
-            fieldSel.length = 1;
-            // actionSel.length = 1;
-            //display correct values
-            for (let y in updateObject[this.value]) {
-                actionSel.options[actionSel.options.length] = new Option(y, y);
-            }
-        }
-        actionSel.onchange = function() {
-            //empty action dropdown
-            fieldSel.length = 1;
-            //display correct values
-            let z = updateObject[dbSel.value][this.value];
-            for (let i = 0; i < z.length; i++) {
-                fieldSel.options[fieldSel.options.length] = new Option(z[i], z[i]);
-            }
-        }
-    }
-    </script>
-
-    <!-- Custom styles for this template -->
-    <link href="navbar-top.css" rel="stylesheet">
 </head>
 <body>
 <jsp:include page="/WEB-INF/jsp/header.jsp" />
 
-<div class="container">
-    <div>
-        <h1>Admin</h1>
+<div class="container mt-4 mb-5" style="max-width: 820px;">
+    <div class="gc-home-header">
+        <div>
+            <h1 class="mb-1">Data Sync</h1>
+            <p class="text-muted mb-0">Import and sync football API data for leagues, teams, and grounds</p>
+        </div>
+        <a href="${pageContext.request.contextPath}/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
     </div>
-    <div><h3><strong>Update various databases here</strong></h3>
-    </div>
-    <div style="padding: 10px 10px 10px 0px" id="adminDropdownContainer">
-        <h3>Admin Actions</h3>
-        <select id="adminDropdown" class="form-control w-50" onchange="if(this.value) window.location.href=this.value">
-            <option value="">Select an admin area to work on...</option>
-            <optgroup label="Data Sync Processes (Run in order)">
-                <option value="groundsUpdate">1. Fetch ground data by league</option>
-                <option value="teamsUpdate">2. Fetch Team data by league</option>
-                <option value="mapGrounds">3. Map Teams to their home Grounds</option>
-            </optgroup>
-            <optgroup label="Other Functions">
-                <option value="individualTeamUpdate">Individual Team Update</option>
-                <option value="fieldUpdate">Fetch specific field data by league</option>
-            </optgroup>
-        </select>
-        <br>
-        <p style="font-size: 12px"><strong>Important Note on Sync: </strong> When adding a new league, you need to make sure the leagues ID and corresponding API ID has been added in the code (see anywhere marked 'ADDING_LEAGUES')</p>
-    </div>
-    <div>
-        <br><br><br>
-        <%--<div>-----------------------------------------------------</div>
-        <p><strong>Still in testing:</strong></p>
-        <p><a href="createGround">Add a new ground to the database</a></p>
 
-        <form name="form1" id="form1" action="updateField">
-            Databases: <select name="db" id="db" required>
-            <option value="" selected="selected">Choose a database</option>
-        </select>
-            <br>
-            Fields: <select name="action" id="action" required>
-            <option value="" selected="selected">What do you want to do</option>
-        </select>
-            <%--<br>
-            Field: <select name="field" id="field">
-            <option value="" selected="selected">field to edit</option>
-        </select>
-            <br><br>
-            <input type="submit" value="Submit">
-        </form>--%>
+    <div class="card mt-3">
+        <div class="card-body">
+            <h3 class="mb-2">League Sync Pipeline</h3>
+            <p class="text-muted small mb-3">Run these three steps in order when importing or refreshing a league from the API.</p>
+            <div class="list-group list-group-flush">
+                <a href="${pageContext.request.contextPath}/groundsUpdate" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" style="background: transparent; border-color: var(--gc-border);">
+                    <div>
+                        <strong>1. Fetch Ground Data by League</strong>
+                        <div class="small text-muted">Pull stadium details from the Football API for a league</div>
+                    </div>
+                    <span class="btn btn-sm btn-primary">Open</span>
+                </a>
+                <a href="${pageContext.request.contextPath}/teamsUpdate" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" style="background: transparent; border-color: var(--gc-border);">
+                    <div>
+                        <strong>2. Fetch Team Data by League</strong>
+                        <div class="small text-muted">Pull teams and badges for a selected league and season</div>
+                    </div>
+                    <span class="btn btn-sm btn-primary">Open</span>
+                </a>
+                <a href="${pageContext.request.contextPath}/mapGrounds" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" style="background: transparent; border-color: var(--gc-border);">
+                    <div>
+                        <strong>3. Map Teams to Home Grounds</strong>
+                        <div class="small text-muted">Link imported teams to their corresponding home grounds</div>
+                    </div>
+                    <span class="btn btn-sm btn-primary">Open</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-body">
+            <h3 class="mb-2">Targeted API Updates</h3>
+            <p class="text-muted small mb-3">For manual edits to individual teams, leagues, or grounds (including former grounds), use the <a href="${pageContext.request.contextPath}/admin/dashboard">Admin Dashboard</a>.</p>
+            <div class="list-group list-group-flush">
+                <a href="${pageContext.request.contextPath}/individualTeamUpdate" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" style="background: transparent; border-color: var(--gc-border);">
+                    <div>
+                        <strong>Individual Team API Update</strong>
+                        <div class="small text-muted">Fetch and update a single team's record from the API</div>
+                    </div>
+                    <span class="btn btn-sm btn-secondary">Open</span>
+                </a>
+                <a href="${pageContext.request.contextPath}/fieldUpdate" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" style="background: transparent; border-color: var(--gc-border);">
+                    <div>
+                        <strong>Fetch Specific Field Data by League</strong>
+                        <div class="small text-muted">Refresh a single field across all teams in a league</div>
+                    </div>
+                    <span class="btn btn-sm btn-secondary">Open</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4" role="alert">
+        <strong>Note on adding a new league:</strong> Ensure the league's database ID and corresponding API ID have been added anywhere marked <code>ADDING_LEAGUES</code> in the codebase before running the sync pipeline.
     </div>
 </div>
-<script src="./assets/js/home.js"></script>
 </body>
 </html>
-
-
-

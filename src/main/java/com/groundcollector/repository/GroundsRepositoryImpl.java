@@ -1,5 +1,6 @@
 package com.groundcollector.repository;
 
+import com.groundcollector.model.ChecklistEntry;
 import com.groundcollector.model.Grounds;
 import com.groundcollector.model.TeamGroundHistory;
 import com.groundcollector.model.Teams;
@@ -378,24 +379,32 @@ public class GroundsRepositoryImpl implements GroundsRepository {
     public List<Grounds> populateChecklist(List<Grounds> checklist, List<Grounds> visitedChecklist) {
         JdbcTemplate template = new JdbcTemplate(dataSource);
 
-        template.query("SELECT g.id,g.name,t.league_id,t.name AS teamName FROM grounds g LEFT JOIN teams t ON t.ground_id = g.id WHERE COALESCE(g.active, true) = true ORDER BY " +
-                        "teamName, g.name ASC ", new RowMapper<List<Grounds>>() {
+        java.util.Set<Integer> visitedIds = new java.util.HashSet<>();
+        if (visitedChecklist != null) {
+            for (Grounds ground : visitedChecklist) {
+                if (ground != null && ground.getId() != null) {
+                    visitedIds.add(ground.getId());
+                }
+            }
+        }
 
-                    public List<Grounds> mapRow(ResultSet result, int rowNum) throws SQLException {
+        String sql = "SELECT g.id, g.name, " +
+                "STRING_AGG(DISTINCT t.name, ' / ') AS teamName " +
+                "FROM grounds g " +
+                "LEFT JOIN teams t ON t.ground_id = g.id " +
+                "WHERE COALESCE(g.active, true) = true " +
+                "GROUP BY g.id, g.name " +
+                "ORDER BY teamName ASC NULLS LAST, g.name ASC";
 
-                        for (Grounds ground : visitedChecklist) {
-
-                            if (ground.getName().contains(result.getString("name"))) {
-
-                                return checklist;
-                            }
-                        }
-
-                        checklist.add(new Grounds(result.getInt("id"), result.getString("name"), result.getString("teamName")));
-
-                        return checklist;
-                    }
-                });
+        for (Map<String, Object> row : template.queryForList(sql)) {
+            Integer id = (Integer) row.get("id");
+            if (id != null && visitedIds.contains(id)) {
+                continue;
+            }
+            Grounds remaining = new Grounds(id, (String) row.get("name"), (String) row.get("teamName"));
+            remaining.setActive(true);
+            checklist.add(remaining);
+        }
         return checklist;
     }
 
@@ -405,10 +414,10 @@ public class GroundsRepositoryImpl implements GroundsRepository {
 
         int currentUserId = userService.findUserId(users).getId();
 
-        String sql = "SELECT DISTINCT g.name, g.id, COALESCE(g.active, true) AS active, " +
-                "COALESCE(t.name, prev.team_name) AS teamName " +
+        String sql = "SELECT g.id, g.name, COALESCE(g.active, true) AS active, " +
+                "COALESCE(STRING_AGG(DISTINCT t.name, ' / '), prev.team_name) AS teamName " +
                 "FROM entries e " +
-                "LEFT JOIN grounds g ON g.id = e.ground_id " +
+                "JOIN grounds g ON g.id = e.ground_id " +
                 "LEFT JOIN teams t ON g.id = t.ground_id " +
                 "LEFT JOIN LATERAL (" +
                 "    SELECT pt.name AS team_name " +
@@ -419,24 +428,94 @@ public class GroundsRepositoryImpl implements GroundsRepository {
                 "    LIMIT 1" +
                 ") prev ON true " +
                 "WHERE e.user_id = ? " +
+                "GROUP BY g.id, g.name, COALESCE(g.active, true), prev.team_name " +
                 "ORDER BY g.name ASC";
 
-
         for (Map<String, Object> groundList : template.queryForList(sql, currentUserId)) {
-
             Grounds visitedGround = new Grounds();
             visitedGround.setId((Integer) groundList.get("id"));
             visitedGround.setName((String) groundList.get("name"));
             Boolean active = (Boolean) groundList.get("active");
+            visitedGround.setActive(active);
             String teamName = (String) groundList.get("teamName");
             if (Boolean.FALSE.equals(active)) {
                 teamName = (teamName != null && !teamName.isEmpty()) ? teamName + " - Former" : "Former";
             }
             visitedGround.setHomeTeam(teamName);
             visitedChecklist.add(visitedGround);
-
         }
 
         return visitedChecklist;
+    }
+
+    @Override
+    public List<Grounds> findAllChecklistGrounds() {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        List<Grounds> grounds = new ArrayList<>();
+
+        String sql = "SELECT g.id, g.name, COALESCE(g.active, true) AS active, " +
+                "COALESCE(STRING_AGG(DISTINCT t.name, ' / '), prev.team_name) AS teamName, " +
+                "COALESCE(MIN(t.league_id), prev.league_id) AS league_id " +
+                "FROM grounds g " +
+                "LEFT JOIN teams t ON t.ground_id = g.id " +
+                "LEFT JOIN LATERAL (" +
+                "    SELECT pt.name AS team_name, pt.league_id " +
+                "    FROM team_ground_history tgh " +
+                "    JOIN teams pt ON pt.id = tgh.team_id " +
+                "    WHERE tgh.ground_id = g.id " +
+                "    ORDER BY tgh.end_year DESC NULLS LAST, tgh.id DESC " +
+                "    LIMIT 1" +
+                ") prev ON true " +
+                "GROUP BY g.id, g.name, COALESCE(g.active, true), prev.team_name, prev.league_id " +
+                "ORDER BY g.name ASC";
+
+        for (Map<String, Object> row : template.queryForList(sql)) {
+            Grounds g = new Grounds();
+            g.setId(((Number) row.get("id")).intValue());
+            g.setName((String) row.get("name"));
+            Boolean active = (Boolean) row.get("active");
+            g.setActive(active != null ? active : Boolean.TRUE);
+            g.setHomeTeam((String) row.get("teamName"));
+            Object leagueObj = row.get("league_id");
+            if (leagueObj instanceof Number) {
+                g.setLeagueId(((Number) leagueObj).intValue());
+            }
+            grounds.add(g);
+        }
+        return grounds;
+    }
+
+    @Override
+    public List<ChecklistEntry> findChecklistEntriesForCurrentUser() {
+        JdbcTemplate template = new JdbcTemplate(dataSource);
+        int currentUserId = userService.findUserId(users).getId();
+        List<ChecklistEntry> entries = new ArrayList<>();
+
+        String sql = "SELECT e.ground_id, " +
+                "to_char(e.date_visited, 'yyyy-MM-dd') AS date_iso, " +
+                "to_char(e.date_visited, 'dd/MM/yyyy') AS date_display, " +
+                "ht.name AS home_team, " +
+                "at.name AS away_team, " +
+                "e.score, " +
+                "c.name AS competition " +
+                "FROM entries e " +
+                "LEFT JOIN teams ht ON ht.id = e.home_team_id " +
+                "LEFT JOIN teams at ON at.id = e.away_team_id " +
+                "LEFT JOIN competition c ON c.id = e.competition_id " +
+                "WHERE e.user_id = ? AND e.ground_id IS NOT NULL " +
+                "ORDER BY e.date_visited DESC, e.id DESC";
+
+        for (Map<String, Object> row : template.queryForList(sql, currentUserId)) {
+            ChecklistEntry entry = new ChecklistEntry();
+            entry.setGroundId(((Number) row.get("ground_id")).intValue());
+            entry.setDateIso((String) row.get("date_iso"));
+            entry.setDateDisplay((String) row.get("date_display"));
+            entry.setHomeTeam((String) row.get("home_team"));
+            entry.setAwayTeam((String) row.get("away_team"));
+            entry.setScore((String) row.get("score"));
+            entry.setCompetition((String) row.get("competition"));
+            entries.add(entry);
+        }
+        return entries;
     }
 }

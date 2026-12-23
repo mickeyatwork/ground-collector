@@ -1,5 +1,6 @@
 package com.groundcollector.repository;
 
+import com.groundcollector.model.ChecklistEntry;
 import com.groundcollector.model.Grounds;
 import com.groundcollector.model.Teams;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -36,5 +37,9 @@ public interface GroundsRepository  {
     List<Grounds> populateChecklist(List<Grounds> checklist, List<Grounds> visitedChecklist);
 
     List<Grounds> populateVisitedChecklist(List<Grounds> visitedChecklist);
+
+    List<Grounds> findAllChecklistGrounds();
+
+    List<ChecklistEntry> findChecklistEntriesForCurrentUser();
 
 }

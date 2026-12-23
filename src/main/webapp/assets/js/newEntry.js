@@ -1,7 +1,7 @@
 /**
  * New Entry page scripts for searchable dropdown functionality
  */
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     // Initialize select2 for team dropdowns
     $('#homeTeamId').select2({
         placeholder: "--Select Option--",
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         var imgSrc = $(team.element).data('img');
-        if(!imgSrc) {
+        if (!imgSrc) {
             return team.text;
         }
 
@@ -44,13 +44,22 @@ document.addEventListener('DOMContentLoaded', function() {
         return $team;
     }
 
-    // Update the badge when selection changes
-    $('#homeTeamId').on('change', function() {
-        var imgSrc = $(this).find('option:selected').data('img');
+    // Update the badge and auto-select home ground when selection changes
+    $('#homeTeamId').on('change', function () {
+        var $selected = $(this).find('option:selected');
+        var imgSrc = $selected.data('img');
         $('#homeBadge').attr('src', imgSrc || '');
+
+        var groundId = $selected.data('ground-id');
+        if (groundId && Number(groundId) > 0) {
+            var $groundSelect = $('#groundId');
+            if ($groundSelect.find('option[value="' + groundId + '"]').length > 0) {
+                $groundSelect.val(String(groundId)).trigger('change');
+            }
+        }
     });
 
-    $('#awayTeamId').on('change', function() {
+    $('#awayTeamId').on('change', function () {
         var imgSrc = $(this).find('option:selected').data('img');
         $('#awayBadge').attr('src', imgSrc || '');
     });

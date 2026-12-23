@@ -27,7 +27,7 @@ public class TravelLogController {
     @GetMapping("travelLog")
     public String getTravelLog(@ModelAttribute("travelLog") Users users, Model model) {
 
-        //TravelLog travelLog = new TravelLog(userService.findUserId(users).getId());
+        // TravelLog travelLog = new TravelLog(userService.findUserId(users).getId());
         ArrayList<TravelLog> travelLogList = new ArrayList<>();
         travelLogService.findAllEntriesByUserID(travelLogList);
         System.out.println("travelLog size: " + travelLogList.size());
@@ -37,11 +37,10 @@ public class TravelLogController {
     }
 
     @PostMapping("travelLog")
-    public String addTravelLog(@Valid @ModelAttribute ("travelLog")
-                                           TravelLog travelLog,
-                          BindingResult result) {
+    public String addTravelLog(@Valid @ModelAttribute("travelLog") TravelLog travelLog,
+            BindingResult result) {
 
-        if(result.hasErrors()) {
+        if (result.hasErrors()) {
             System.out.println("There were errors");
             return "travelLog";
         }

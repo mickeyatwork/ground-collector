@@ -161,6 +161,11 @@
             '<c:out value="${s.historyReason}" />',
             </c:forEach>];
 
+        let groundNationalArray = [
+            <c:forEach var="s" items="${geoLocData}">
+            ${s.national == true},
+            </c:forEach>];
+
         // Get visited markers from the db
         let vMarkerLat, vMarkerLong, vGroundNameArray, vGroundCityArray, vGroundCapacityArray, vGroundHomeToArray, vHomeTeamImageArray, vLeagueIdArray;
 
@@ -222,6 +227,11 @@
         let vGroundHistoryReasonArray = [
             <c:forEach var="v" items="${geoLocVisited}">
             '<c:out value="${v.historyReason}" />',
+            </c:forEach>];
+
+        let vGroundNationalArray = [
+            <c:forEach var="v" items="${geoLocVisited}">
+            ${v.national == true},
             </c:forEach>];
 
         const competitions = new Map();

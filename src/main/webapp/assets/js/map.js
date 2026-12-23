@@ -219,6 +219,14 @@ function createLeagueFilterControl() {
         }
     }
 
+    const hasNationalGrounds = (typeof groundNationalArray !== 'undefined' && groundNationalArray.some(Boolean)) ||
+        (typeof vGroundNationalArray !== 'undefined' && vGroundNationalArray.some(Boolean));
+    if (hasNationalGrounds) {
+        const nationalCheckbox = createCheckbox("National Stadiums", "national", true);
+        checkboxes.push(nationalCheckbox);
+        leagueFilterDiv.appendChild(nationalCheckbox.div);
+    }
+
     allCheckbox.input.addEventListener("change", () => {
         checkboxes.forEach(cb => cb.input.checked = allCheckbox.input.checked);
         if (allCheckbox.input.checked) {
@@ -285,8 +293,10 @@ function createCheckbox(text, value, checked) {
     return { div, input };
 }
 
-function buildInfoWindowContent(name, city, capacity, homeTeam, leagueId, isActive, formerYears, historyReason) {
-    const leagueName = competitions.get(parseInt(leagueId)) || 'N/A';
+function buildInfoWindowContent(name, city, capacity, homeTeam, leagueId, isActive, formerYears, historyReason, isNational) {
+    const parsedLeagueId = parseInt(leagueId);
+    const hasLeague = !isNaN(parsedLeagueId) && competitions.has(parsedLeagueId);
+    const leagueName = hasLeague ? competitions.get(parsedLeagueId) : 'N/A';
     const teamDisplay = (homeTeam && homeTeam !== 'null' && homeTeam.trim() !== '') ? homeTeam : 'Unknown';
 
     let heading = name;
@@ -302,6 +312,10 @@ function buildInfoWindowContent(name, city, capacity, homeTeam, leagueId, isActi
         }
     }
 
+    const competitionRow = (isNational && !hasLeague)
+        ? "<br><b>Type:</b> National Stadium"
+        : "<br><b>League:</b> " + leagueName;
+
     return '<div id="content">' +
         '<div id="siteNotice"></div>' +
         '<h2 id="firstHeading" class="firstHeading">' + heading + '</h2>' +
@@ -310,7 +324,7 @@ function buildInfoWindowContent(name, city, capacity, homeTeam, leagueId, isActi
         "<br><b>Capacity:</b> " + (capacity || 'N/A') +
         homeRow +
         statusRow +
-        "<br><b>League:</b> " + leagueName +
+        competitionRow +
         "</div>" +
         "</div>";
 }
@@ -329,6 +343,7 @@ function addMarker() {
         const isActive = groundActiveArray[i] !== false;
         const formerYears = groundFormerYearsArray[i] || '';
         const historyReason = groundHistoryReasonArray[i] || '';
+        const isNational = typeof groundNationalArray !== 'undefined' && groundNationalArray[i] === true;
 
         const iconImage = document.createElement('img');
         if (homeTeamImageArray[i] && homeTeamImageArray[i].trim() !== '' && homeTeamImageArray[i] !== 'null') {
@@ -351,6 +366,7 @@ function addMarker() {
         allGrounds.isActive = isActive;
         allGrounds.formerYears = formerYears;
         allGrounds.historyReason = historyReason;
+        allGrounds.isNational = isNational;
 
         let infoWindow = new google.maps.InfoWindow({
             content: buildInfoWindowContent(
@@ -361,7 +377,8 @@ function addMarker() {
                 leagueIdArray[i],
                 isActive,
                 formerYears,
-                historyReason
+                historyReason,
+                isNational
             )
         });
 
@@ -389,6 +406,7 @@ function createAllVisitedMarkers() {
         const isActive = vGroundActiveArray[i] !== false;
         const formerYears = vGroundFormerYearsArray[i] || '';
         const historyReason = vGroundHistoryReasonArray[i] || '';
+        const isNational = typeof vGroundNationalArray !== 'undefined' && vGroundNationalArray[i] === true;
 
         const iconVisitedImage = document.createElement('img');
         if (vHomeTeamImageArray[i] && vHomeTeamImageArray[i].trim() !== '' && vHomeTeamImageArray[i] !== 'null') {
@@ -413,6 +431,7 @@ function createAllVisitedMarkers() {
         visitedGrounds.isActive = isActive;
         visitedGrounds.formerYears = formerYears;
         visitedGrounds.historyReason = historyReason;
+        visitedGrounds.isNational = isNational;
 
         let infoWindow = new google.maps.InfoWindow({
             content: buildInfoWindowContent(
@@ -423,7 +442,8 @@ function createAllVisitedMarkers() {
                 vLeagueIdArray[i],
                 isActive,
                 formerYears,
-                historyReason
+                historyReason,
+                isNational
             )
         });
 
@@ -481,11 +501,14 @@ function updateMap() {
     const allLeaguesSelected = allLeaguesCheckbox ? allLeaguesCheckbox.checked : false;
 
     function matchesLeagueFilter(marker) {
+        if (marker.isNational && selectedLeagues.includes('national')) {
+            return true;
+        }
         if (selectedLeagues.includes(marker.leagueId)) {
             return true;
         }
         // Allow unlinked former grounds (leagueId 0) to appear when "All Leagues" is selected
-        if (!marker.isActive && (!marker.leagueId || marker.leagueId === '0') && allLeaguesSelected) {
+        if (!marker.isActive && !marker.isNational && (!marker.leagueId || marker.leagueId === '0') && allLeaguesSelected) {
             return true;
         }
         return false;

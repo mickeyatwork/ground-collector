@@ -37,13 +37,19 @@ public class ChecklistController {
         competitionService.populateDropdownLeaguesOnly(leagues);
 
         List<Map<String, Object>> groundsPayload = new ArrayList<>(allGrounds.size());
+        boolean hasNationalGrounds = false;
         for (Grounds g : allGrounds) {
+            boolean isNational = Boolean.TRUE.equals(g.getNational());
+            if (isNational) {
+                hasNationalGrounds = true;
+            }
             Map<String, Object> item = new HashMap<>();
             item.put("id", g.getId());
             item.put("name", g.getName() != null ? g.getName() : "");
             item.put("homeTeam", g.getHomeTeam() != null ? g.getHomeTeam() : "");
             item.put("active", !Boolean.FALSE.equals(g.getActive()));
             item.put("leagueId", g.getLeagueId());
+            item.put("national", isNational);
             groundsPayload.add(item);
         }
 
@@ -51,6 +57,7 @@ public class ChecklistController {
         String entriesJson = OBJECT_MAPPER.writeValueAsString(userEntries).replace("</", "<\\/");
 
         model.addAttribute("leagues", leagues);
+        model.addAttribute("hasNationalGrounds", hasNationalGrounds);
         model.addAttribute("groundsJson", groundsJson);
         model.addAttribute("entriesJson", entriesJson);
 

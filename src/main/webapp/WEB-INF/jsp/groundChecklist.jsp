@@ -238,6 +238,9 @@
                         <c:forEach items="${leagues}" var="league">
                             <option value="${league.id}"><c:out value="${league.name}" /></option>
                         </c:forEach>
+                        <c:if test="${hasNationalGrounds}">
+                            <option value="national">National Stadiums</option>
+                        </c:if>
                     </select>
                 </div>
                 <div>
@@ -497,7 +500,11 @@
             for (var i = 0; i < ALL_GROUNDS.length; i++) {
                 var g = ALL_GROUNDS[i];
                 if (!includeFormer && !g.active) continue;
-                if (selectedLeague && String(g.leagueId || '') !== selectedLeague) continue;
+                if (selectedLeague === 'national') {
+                    if (!g.national) continue;
+                } else if (selectedLeague && String(g.leagueId || '') !== selectedLeague) {
+                    continue;
+                }
                 if (query) {
                     var hay = (g.name + ' ' + g.homeTeam).toLowerCase();
                     if (hay.indexOf(query) === -1) continue;
@@ -520,7 +527,9 @@
             progressBarFill.style.width = pct + '%';
 
             var scopeText = includeFormer ? 'grounds visited (incl. former)' : 'active grounds visited';
-            if (selectedLeague) {
+            if (selectedLeague === 'national') {
+                scopeText = includeFormer ? 'national stadiums visited (incl. former)' : 'active national stadiums visited';
+            } else if (selectedLeague) {
                 var leagueName = leagueFilter.options[leagueFilter.selectedIndex].text;
                 scopeText += ' in ' + leagueName;
             }

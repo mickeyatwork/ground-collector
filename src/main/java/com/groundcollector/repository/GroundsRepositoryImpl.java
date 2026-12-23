@@ -126,12 +126,13 @@ public class GroundsRepositoryImpl implements GroundsRepository {
                 "COALESCE(t.name, prev.team_name) AS homeTeam, " +
                 "COALESCE(t.logo, prev.team_logo) AS logo, " +
                 "COALESCE(t.league_id, prev.league_id, 0) AS league_id, " +
+                "COALESCE(t.nation, prev.nation, false) AS is_national, " +
                 "prev.start_year, prev.end_year, prev.reason AS history_reason " +
                 "FROM grounds g " +
                 "LEFT JOIN teams t ON t.ground_id = g.id " +
                 "LEFT JOIN LATERAL (" +
                 "    SELECT tgh.start_year, tgh.end_year, tgh.reason, " +
-                "           pt.name AS team_name, pt.logo AS team_logo, pt.league_id " +
+                "           pt.name AS team_name, pt.logo AS team_logo, pt.league_id, pt.nation " +
                 "    FROM team_ground_history tgh " +
                 "    JOIN teams pt ON pt.id = tgh.team_id " +
                 "    WHERE tgh.ground_id = g.id " +
@@ -161,7 +162,8 @@ public class GroundsRepositoryImpl implements GroundsRepository {
                                 result.getInt("league_id"),
                                 active,
                                 formerYears,
-                                historyReason
+                                historyReason,
+                                result.getBoolean("is_national")
                         ));
                         return geoLoc;
                     }
@@ -182,12 +184,13 @@ public class GroundsRepositoryImpl implements GroundsRepository {
                 "COALESCE(t.name, prev.team_name) AS homeTeam, " +
                 "COALESCE(t.logo, prev.team_logo) AS logo, " +
                 "COALESCE(t.league_id, prev.league_id, 0) AS league_id, " +
+                "COALESCE(t.nation, prev.nation, false) AS is_national, " +
                 "prev.start_year, prev.end_year, prev.reason AS history_reason " +
                 "FROM grounds g " +
                 "LEFT JOIN teams t ON t.ground_id = g.id " +
                 "LEFT JOIN LATERAL (" +
                 "    SELECT tgh.start_year, tgh.end_year, tgh.reason, " +
-                "           pt.name AS team_name, pt.logo AS team_logo, pt.league_id " +
+                "           pt.name AS team_name, pt.logo AS team_logo, pt.league_id, pt.nation " +
                 "    FROM team_ground_history tgh " +
                 "    JOIN teams pt ON pt.id = tgh.team_id " +
                 "    WHERE tgh.ground_id = g.id " +
@@ -218,7 +221,8 @@ public class GroundsRepositoryImpl implements GroundsRepository {
                                 result.getInt("league_id"),
                                 active,
                                 formerYears,
-                                historyReason
+                                historyReason,
+                                result.getBoolean("is_national")
                         ));
                         return geoLocVisited;
                     }
@@ -455,18 +459,19 @@ public class GroundsRepositoryImpl implements GroundsRepository {
 
         String sql = "SELECT g.id, g.name, COALESCE(g.active, true) AS active, " +
                 "COALESCE(STRING_AGG(DISTINCT t.name, ' / '), prev.team_name) AS teamName, " +
-                "COALESCE(MIN(t.league_id), prev.league_id) AS league_id " +
+                "COALESCE(MIN(t.league_id), prev.league_id) AS league_id, " +
+                "COALESCE(BOOL_OR(t.nation), prev.nation, false) AS is_national " +
                 "FROM grounds g " +
                 "LEFT JOIN teams t ON t.ground_id = g.id " +
                 "LEFT JOIN LATERAL (" +
-                "    SELECT pt.name AS team_name, pt.league_id " +
+                "    SELECT pt.name AS team_name, pt.league_id, pt.nation " +
                 "    FROM team_ground_history tgh " +
                 "    JOIN teams pt ON pt.id = tgh.team_id " +
                 "    WHERE tgh.ground_id = g.id " +
                 "    ORDER BY tgh.end_year DESC NULLS LAST, tgh.id DESC " +
                 "    LIMIT 1" +
                 ") prev ON true " +
-                "GROUP BY g.id, g.name, COALESCE(g.active, true), prev.team_name, prev.league_id " +
+                "GROUP BY g.id, g.name, COALESCE(g.active, true), prev.team_name, prev.league_id, prev.nation " +
                 "ORDER BY g.name ASC";
 
         for (Map<String, Object> row : template.queryForList(sql)) {
@@ -480,6 +485,7 @@ public class GroundsRepositoryImpl implements GroundsRepository {
             if (leagueObj instanceof Number) {
                 g.setLeagueId(((Number) leagueObj).intValue());
             }
+            g.setNational(Boolean.TRUE.equals(row.get("is_national")));
             grounds.add(g);
         }
         return grounds;

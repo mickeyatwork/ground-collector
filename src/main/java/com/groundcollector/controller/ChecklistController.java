@@ -1,45 +1,58 @@
 package com.groundcollector.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.groundcollector.model.ChecklistEntry;
+import com.groundcollector.model.Competition;
 import com.groundcollector.model.Grounds;
-import com.groundcollector.model.TravelLog;
-import com.groundcollector.model.Users;
+import com.groundcollector.service.CompetitionService;
 import com.groundcollector.service.GroundsService;
-import com.groundcollector.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 
-import javax.sql.DataSource;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Controller
 public class ChecklistController {
 
-    @Autowired
-    private DataSource dataSource;
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     @Autowired
     private GroundsService groundsService;
 
     @Autowired
-    private UserService userService;
+    private CompetitionService competitionService;
 
     @GetMapping("groundChecklist")
-    public String getGroundChecklist(@ModelAttribute("groundChecklist") Users users, Model model) {
+    public String getGroundChecklist(Model model) throws JsonProcessingException {
+        List<Grounds> allGrounds = groundsService.findAllChecklistGrounds();
+        List<ChecklistEntry> userEntries = groundsService.findChecklistEntriesForCurrentUser();
 
-        // Now get grounds that the user has been to
-        ArrayList<Grounds> visitedGrounds = new ArrayList<>();
-        groundsService.populateVisitedChecklist(visitedGrounds);
-        model.addAttribute("visitedGrounds", visitedGrounds);
-        System.out.println("Visited grounds total: " + visitedGrounds.size());
+        ArrayList<Competition> leagues = new ArrayList<>();
+        competitionService.populateDropdownLeaguesOnly(leagues);
 
-        // Grab all grounds and put them in an array
-        ArrayList<Grounds> allGrounds = new ArrayList<>();
-        groundsService.populateChecklist(allGrounds, visitedGrounds);
-        model.addAttribute("allGrounds", allGrounds);
-        System.out.println("All available grounds total: " + allGrounds.size());
+        List<Map<String, Object>> groundsPayload = new ArrayList<>(allGrounds.size());
+        for (Grounds g : allGrounds) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("id", g.getId());
+            item.put("name", g.getName() != null ? g.getName() : "");
+            item.put("homeTeam", g.getHomeTeam() != null ? g.getHomeTeam() : "");
+            item.put("active", !Boolean.FALSE.equals(g.getActive()));
+            item.put("leagueId", g.getLeagueId());
+            groundsPayload.add(item);
+        }
+
+        String groundsJson = OBJECT_MAPPER.writeValueAsString(groundsPayload).replace("</", "<\\/");
+        String entriesJson = OBJECT_MAPPER.writeValueAsString(userEntries).replace("</", "<\\/");
+
+        model.addAttribute("leagues", leagues);
+        model.addAttribute("groundsJson", groundsJson);
+        model.addAttribute("entriesJson", entriesJson);
 
         return "groundChecklist";
     }

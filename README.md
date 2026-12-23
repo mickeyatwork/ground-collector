@@ -9,8 +9,7 @@ including teams, date, score, competition, and the ground visited.
 - <strong>Ground Map</strong>: provides a visual of all the available grounds (currently only 
 England from Premier League to National League). The user can cycle between All grounds, 
 visited only, or a combination of both. Clicking on a ground icon brings up that grounds details
-- <strong>Ground Checklist</strong>: Still a work in progress, Creating a checklist to show the
-grounds that have been collected so far
+- <strong>Checklist</strong>: Interactive checklist of visited and remaining grounds with progress tracking, league/date/former-ground filters, sorting, and expandable match history per visited ground
 
 ## Setup
 Private information is stored in an application.properties file (not stored on the repo). This
@@ -28,9 +27,7 @@ file in: <i>application.properties.example</i>
 
 ## TODO
 - Finish Map updates
-- Searchbox and fiiltering for entry boxes
 - Admin option to update team leagues (and ground name changes, importing new teams that are in the bottom league)
-- Sort out the Admin page in general. Not sure which (if any) of the functions are actually still usable
 - Downloadable CSV of entries
 
 - Dockerise?

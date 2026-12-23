@@ -52,13 +52,10 @@ public class MenuController {
         menuService.findMostVisited(mostVisited);
         model.addAttribute("mostVisited", mostVisited);
 
-        /* TODO Checklist of all available grounds, based on the entries added (there's a select for distinct grounds by entry in GroundRepoImpl for 'geoLocationVisited' */
-        /* TODO Select stadium in entries based on the club they're associated to (need to learn how to do cascading dropdowns via JS) */
         /* TODO Probably a bit more advanced, but be able to call specific matches from the API and then record them as an entry */
         /* TODO Team and/or Ground profiles (Likely links to other pages to host these) */
         /* TODO Countries visited (needs more grounds / teams from other countries adding for this though really */
         /* TODO If we get Geo location stuff one day, could do Cities visited. The API allows for Cities of where the grounds are located */
-        /* TODO searchbar */
         /* TODO Longer term idea: Player info / profiles */
 
         return "menu";

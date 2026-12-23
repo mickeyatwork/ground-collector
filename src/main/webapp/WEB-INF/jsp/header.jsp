@@ -22,7 +22,7 @@
                 <a class="gc-nav-link" data-nav-path="/menu" href="${pageContext.request.contextPath}/menu">Home</a>
                 <a class="gc-nav-link" data-nav-path="/newEntry" href="${pageContext.request.contextPath}/newEntry">New Entry</a>
                 <a class="gc-nav-link" data-nav-path="/travelLog" href="${pageContext.request.contextPath}/travelLog">Travel Log</a>
-                <%--<a class="gc-nav-link" data-nav-path="/groundChecklist" href="${pageContext.request.contextPath}/groundChecklist">Ground Checklist</a>--%>
+                <a class="gc-nav-link" data-nav-path="/groundChecklist" href="${pageContext.request.contextPath}/groundChecklist">Checklist</a>
                 <a class="gc-nav-link" data-nav-path="/map" href="${pageContext.request.contextPath}/map">Map</a>
                 <a class="gc-nav-link" data-nav-path="/feedback" href="${pageContext.request.contextPath}/feedback">Feedback</a>
                 <a class="gc-nav-link" data-nav-path="/preferences" href="${pageContext.request.contextPath}/preferences">Preferences</a>
@@ -36,7 +36,7 @@
                             <a class="dropdown-item" href="${pageContext.request.contextPath}/admin/stats">User Statistics</a>
                             <a class="dropdown-item" href="${pageContext.request.contextPath}/admin/feedback">Feedback</a>
                             <div class="dropdown-divider"></div>
-                            <a class="dropdown-item" href="${pageContext.request.contextPath}/admin">Other Functions</a>
+                            <a class="dropdown-item" href="${pageContext.request.contextPath}/admin">Data Sync</a>
                         </div>
                     </div>
                 </sec:authorize>

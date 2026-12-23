@@ -1,5 +1,6 @@
 package com.groundcollector.service;
 
+import com.groundcollector.model.ChecklistEntry;
 import com.groundcollector.model.Grounds;
 import com.groundcollector.repository.GroundsRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,5 +74,15 @@ public class GroundsServiceImpl implements GroundsService {
     @Override
     public List<Grounds> populateVisitedChecklist(List<Grounds> visitedChecklist) {
         return groundsRepository.populateVisitedChecklist(visitedChecklist);
+    }
+
+    @Override
+    public List<Grounds> findAllChecklistGrounds() {
+        return groundsRepository.findAllChecklistGrounds();
+    }
+
+    @Override
+    public List<ChecklistEntry> findChecklistEntriesForCurrentUser() {
+        return groundsRepository.findChecklistEntriesForCurrentUser();
     }
 }

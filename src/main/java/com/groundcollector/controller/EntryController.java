@@ -9,6 +9,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.sql.DataSource;
@@ -154,12 +155,21 @@ public class EntryController {
     public String addNewEntry(@Valid @ModelAttribute ("newEntry")
                                       Entry entry,
                               Users users,
-                              BindingResult result) {
+                              BindingResult result,
+                              RedirectAttributes redirectAttributes) {
+
+        String homeScore = (entry.getHomeScore() != null && !entry.getHomeScore().trim().isEmpty())
+                ? entry.getHomeScore().trim() : "0";
+        String awayScore = (entry.getAwayScore() != null && !entry.getAwayScore().trim().isEmpty())
+                ? entry.getAwayScore().trim() : "0";
 
         entry.setUserId(userService.findUserId(users).getId());
-        entry.setScore(entry.getHomeScore() + " - " + entry.getAwayScore());
+        entry.setHomeScore(homeScore);
+        entry.setAwayScore(awayScore);
+        entry.setScore(homeScore + " - " + awayScore);
         entry = entryService.create(entry);
 
+        redirectAttributes.addFlashAttribute("successMessage", "Match entry added successfully!");
         return "redirect:newEntry";
     }
 

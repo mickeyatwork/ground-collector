@@ -42,10 +42,10 @@ public class CollectorSecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/feedback*", "/feedback/**").authenticated()
                 .antMatchers("/editEntry*").authenticated()
                 .antMatchers("/deleteEntry*").authenticated()
-                //.antMatchers("/groundChecklist*").authenticated()
+                .antMatchers("/groundChecklist*").authenticated()
                 .antMatchers("/admin*", "/admin/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
-                .antMatchers("/groundsUpdate*", "/teamsUpdate*", "/createGround*", "/mapGrounds*",
-                        "/individualTeamUpdate*", "/updateField*", "/updateTeamFields*", "/fieldUpdate*")
+                .antMatchers("/groundsUpdate*", "/teamsUpdate*", "/mapGrounds*",
+                        "/individualTeamUpdate*", "/fieldUpdate*")
                     .hasAnyAuthority("ADMIN", "ROLE_ADMIN")
 
                 .and()
